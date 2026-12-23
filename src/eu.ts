@@ -8,6 +8,7 @@ export const EU: {
   nasceu: [2005, 10, 19],
   cidade: 'Presidente Prudente, SP',
   curso: 'Engenharia de Software, em curso',
+  linkedin: 'https://www.linkedin.com/in/victor-menegate-6488393b8/',
   github: 'https://github.com/VictorMenegate',
 }
 
