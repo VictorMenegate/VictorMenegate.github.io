@@ -1,0 +1,1 @@
+export{t as ICONES,n as criarTabelas,r as semear}from"./schema-FK2UHhOv.js";

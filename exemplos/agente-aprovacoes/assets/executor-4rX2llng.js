@@ -1,0 +1,1 @@
+export{t as concluir,n as enviar,r as ligarExecutor,i as manter,a as passar,o as reivindicar}from"./executor-C1ty5NXm.js";

@@ -1,0 +1,1 @@
+export{t as ErroDeCanal,n as MODOS,r as canalSimulado,i as gravarModo,a as lerModo}from"./canal-DHNywUyo.js";

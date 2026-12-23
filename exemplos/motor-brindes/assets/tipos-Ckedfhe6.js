@@ -1,0 +1,1 @@
+var e=[`Loja própria`,`Mercadão`,`Vitrine`];export{e as t};

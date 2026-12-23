@@ -1,0 +1,66 @@
+import{d as e,f as t,g as n,t as r,y as i}from"./massa-CIuZ9M7z.js";var a=[{nome:`Mercadão`,limiteTitulo:60,tituloIdeal:48,fotosMin:1,fotosIdeal:6,descricaoIdeal:400,gtinObrigatorio:!0,precoMin:800,proibidas:[`frete grátis`,`promoção`,`melhor preço`],dispensa:[`Cor`],pesos:{titulo:30,fotos:25,atributos:25,descricao:10,gtin:10},falha:20},{nome:`Vitrine`,limiteTitulo:100,tituloIdeal:60,fotosMin:3,fotosIdeal:8,descricaoIdeal:500,gtinObrigatorio:!1,precoMin:500,proibidas:[`frete grátis`,`réplica`],dispensa:[],pesos:{titulo:20,fotos:35,atributos:15,descricao:20,gtin:10},falha:15},{nome:`Feira Livre`,limiteTitulo:80,tituloIdeal:50,fotosMin:2,fotosIdeal:5,descricaoIdeal:300,gtinObrigatorio:!1,precoMin:500,proibidas:[`original`,`número 1`],dispensa:[`Fogão`,`Voltagem`,`Moagem`],pesos:{titulo:25,fotos:20,atributos:15,descricao:30,gtin:10},falha:10},{nome:`Balcão`,limiteTitulo:120,tituloIdeal:65,fotosMin:1,fotosIdeal:5,descricaoIdeal:250,gtinObrigatorio:!0,precoMin:1e3,proibidas:[`promoção`,`imperdível`],dispensa:[],pesos:{titulo:20,fotos:15,atributos:35,descricao:10,gtin:20},falha:5}],o=[[`GRA-250`,`Café em grãos Serra Alta 250 g`,`Tropilha`,`Grãos`,3990,[`torra média`,`notas de chocolate e castanha`,`pacote com válvula`],[`250 g`,`Média`,`Sul de Minas`,`Grão inteiro`]],[`GRA-1000`,`Café em grãos Serra Alta 1 kg`,`Tropilha`,`Grãos`,12900,[`torra média`,`notas de chocolate e castanha`,`pacote com válvula`],[`1 kg`,`Média`,`Sul de Minas`,`Grão inteiro`]],[`GRA-CAP`,`Café em grãos Chapada 500 g`,`Tropilha`,`Grãos`,7490,[`torra clara`,`acidez cítrica e corpo leve`,`lote pequeno`],[`500 g`,`Clara`,`Chapada`,`Grão inteiro`]],[`MOE-MAN`,`Moedor manual cônico 30 g`,`Nanquim`,`Moedores`,18900,[`mós em cerâmica`,`ajuste de moagem com 18 cliques`,`corpo em aço inox`],[`Aço inox`,`Manual`,`30 g`,`Preto`]],[`MOE-ELE`,`Moedor elétrico de lâminas 70 g`,`Lumeira`,`Moedores`,15900,[`tampa transparente`,`botão de pulso`,`copo removível`],[`Aço inox`,`Elétrico`,`70 g`,`Prata`]],[`MOE-VIA`,`Moedor de viagem dobrável 20 g`,`Nanquim`,`Moedores`,13900,[`manivela removível`,`cabe na mochila`,`com bolsa de tecido`],[`Alumínio`,`Manual`,`20 g`,`Verde`]],[`CAF-IT3`,`Cafeteira italiana 3 xícaras`,`Lumeira`,`Cafeteiras`,7990,[`em alumínio polido`,`cabo que não esquenta`,`para fogão a gás`],[`Alumínio`,`150 ml`,`Gás`,`Prata`]],[`CAF-IT6`,`Cafeteira italiana 6 xícaras`,`Lumeira`,`Cafeteiras`,9990,[`em alumínio polido`,`cabo que não esquenta`,`para fogão a gás`],[`Alumínio`,`300 ml`,`Gás`,`Prata`]],[`CAF-IND`,`Cafeteira italiana inox 6 xícaras`,`Nanquim`,`Cafeteiras`,21900,[`serve em fogão por indução`,`base reforçada`,`acabamento fosco`],[`Aço inox`,`300 ml`,`Indução`,`Preto`]],[`CAF-PRE`,`Prensa francesa 600 ml`,`Lumeira`,`Cafeteiras`,11900,[`vidro borossilicato`,`êmbolo com filtro duplo`,`estrutura em inox`],[`Vidro`,`600 ml`,`Não usa`,`Transparente`]],[`FIL-V02`,`Filtro de papel cônico 02`,`Rio Pardo`,`Filtros`,2490,[`pacote com 100 folhas`,`papel sem cloro`,`para coador em V`],[`Papel`,`02`,`100`]],[`FIL-103`,`Filtro de papel trapezoidal 103`,`Rio Pardo`,`Filtros`,1290,[`pacote com 40 folhas`,`costura dupla`,`para cafeteira elétrica`],[`Papel`,`103`,`40`]],[`FIL-INX`,`Filtro reutilizável de inox`,`Nanquim`,`Filtros`,6990,[`malha dupla`,`dispensa papel`,`para coador cônico tamanho 02`],[`Aço inox`,`02`,`1`]],[`CHA-GAN`,`Chaleira bico de ganso 1 l`,`Nanquim`,`Chaleiras`,16900,[`termômetro na tampa`,`fluxo preciso para coado`,`aço inox fosco`],[`Aço inox`,`1 l`,`Não usa`,`Preto`]],[`CHA-ELE`,`Chaleira elétrica com temperatura 800 ml`,`Lumeira`,`Chaleiras`,28900,[`ajuste de 40 a 100 graus`,`mantém quente por 1 hora`,`base giratória`],[`Aço inox`,`800 ml`,`127 V`,`Branco`]],[`XIC-ESP`,`Xícaras de espresso 80 ml`,`Barro Fino`,`Xícaras`,8990,[`jogo com 6 unidades`,`cerâmica esmaltada`,`pires no conjunto`],[`Cerâmica`,`80 ml`,`6`,`Azul`]],[`XIC-CAP`,`Xícaras de cappuccino 180 ml`,`Barro Fino`,`Xícaras`,10990,[`jogo com 4 unidades`,`cerâmica esmaltada`,`pires no conjunto`],[`Cerâmica`,`180 ml`,`4`,`Terracota`]],[`XIC-VID`,`Copos de vidro duplo 250 ml`,`Lumeira`,`Xícaras`,9490,[`par com 2 unidades`,`não esquenta a mão`,`vidro borossilicato`],[`Vidro`,`250 ml`,`2`,`Transparente`]]],s={Grãos:[`Peso`,`Torra`,`Origem`,`Moagem`],Moedores:[`Material`,`Acionamento`,`Capacidade`,`Cor`],Cafeteiras:[`Material`,`Capacidade`,`Fogão`,`Cor`],Filtros:[`Material`,`Tamanho`,`Quantidade`],Chaleiras:[`Material`,`Capacidade`,`Voltagem`,`Cor`],Xícaras:[`Material`,`Capacidade`,`Quantidade`,`Cor`]},c={Grãos:`Guarde o pacote fechado, longe da luz, e moa só o que for usar na hora. Para coado, comece com 10 g para cada 160 ml de água.`,Moedores:`Moa pouco antes do preparo e limpe com pincel seco depois de usar. Moagem grossa para prensa, média para coado e fina para cafeteira italiana.`,Cafeteiras:`Lave com água morna e esponja macia e seque antes de guardar. Não use sabão em pó nem palha de aço.`,Filtros:`Passe água quente antes de colocar o café: isso tira o gosto do material e aquece o coador.`,Chaleiras:`Encha até a marca interna e despeje em círculos lentos. Seque a peça depois do uso para evitar manchas.`,Xícaras:`Aqueça com água quente antes de servir. Pode ir à lava-louças na grade de cima.`},l=[`Vai embalado em caixa reforçada, com proteção nas laterais.`,`A garantia é de 90 dias contra defeito de fabricação.`,`Confira as medidas nas fotos antes de comprar; a cor pode variar um pouco conforme a luz e a tela.`,`Se chegar com avaria, responda pela conversa do pedido com uma foto da embalagem e do produto.`],u=new Set([`GRA-1000:1`,`GRA-1000:4`,`GRA-CAP:3`,`MOE-ELE:2`,`MOE-VIA:1`,`CAF-IT3:4`,`CAF-IT6:2`,`CAF-PRE:4`,`FIL-V02:2`,`FIL-INX:4`,`CHA-ELE:3`,`XIC-CAP:1`,`XIC-VID:3`]),d=e=>{let t=`9520000${String(e).padStart(5,`0`)}`;return t+i(t)},f=(e,r,i)=>{let a=`${e[1]} ${e[2]}`;for(let t of e[5])n(a)<r&&(a+=` ${t}`);return t(a,i)};function p(t,n=new Date){if(t.get(`SELECT 1 FROM canal LIMIT 1`))return;let i=e=>new Date(n.getTime()-e*36e5).toISOString(),p=function(e){let t=e;return()=>(t=Math.imul(t,1664525)+0x3c6ef35f>>>0)/4294967296}(20);t.tx(()=>{a.forEach(({falha:e,nome:n,...r},i)=>t.run(`INSERT INTO canal (id, nome, regras, falha_pct) VALUES (?, ?, ?, ?)`,i+1,n,JSON.stringify(r),e));let n=(e,n,r)=>{let a=t.get(`SELECT count(*) AS n FROM anuncio`).n+1,o=`${[`MER`,`VIT`,`FEI`,`BAL`][e-1]}-${10400+a*37}`;return t.run(`INSERT INTO anuncio (canal_id, produto_id, codigo, titulo, descricao, preco, status, gtin, fotos, atributos, atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,e,n,o,r.titulo,r.descricao,r.preco,r.status,r.gtin,JSON.stringify(r.fotos),JSON.stringify(r.atributos),i(24+Math.floor(p()*900))).id};o.forEach((i,o)=>{let[m,h,g,_,v,y,b]=i,x={Marca:g};s[_].forEach((e,t)=>{x[e]=b[t]});let S=t.run(`INSERT INTO produto (sku, nome, marca, categoria, gtin, preco, atributos) VALUES (?,?,?,?,?,?,?)`,m,h,g,_,d(o+1),v,JSON.stringify(x)).id,C=[`${h}, ${y.join(`, `)}.`,c[_],...l];a.forEach((t,a)=>{if(u.has(`${m}:${a+1}`))return;let s=p(),c=Math.min(1,.22+p()*.62+[.22,.1,-.05,.12][a]),l=()=>p()>c,g=f(i,t.tituloIdeal,t.limiteTitulo);l()&&(g=l()?`${h.toUpperCase()}`:h);let _=Math.max(t.fotosMin,Math.round(t.fotosIdeal*Math.min(1,c+.12))),y=Math.max(1,Math.round(C.length*(c+.1))),b=Object.fromEntries(Object.entries(x).filter(([e])=>e===`Marca`||!l()||p()<.5)),w=!t.gtinObrigatorio&&l(),T=s>.95?`rascunho`:s>.86?`pausado`:`ativo`;n(a+1,S,{titulo:g,descricao:C.slice(0,y).join(` `),preco:r(Math.round(v*[1.08,1.12,1,1.04][a]),90),status:T,gtin:w?null:d(o+1),fotos:e.slice(0,_),atributos:b})})}),m(t),h(n),g(t,i)})}function m(e){let t=(t,n)=>e.get(`SELECT a.id, a.titulo FROM anuncio a JOIN produto p ON p.id = a.produto_id WHERE p.sku = ? AND a.canal_id = ?`,t,n),n=(n,r,i,a)=>{let o=t(n,r);o&&e.run(`UPDATE anuncio SET ${i} = ? WHERE id = ?`,a,o.id)};n(`CAF-IT6`,1,`titulo`,`Cafeteira italiana 6 xícaras Lumeira promoção em alumínio`),n(`MOE-MAN`,1,`gtin`,`9520000000043`),n(`XIC-ESP`,3,`titulo`,`Xícaras de espresso 80 ml Barro Fino original com pires`),n(`CHA-GAN`,4,`gtin`,d(15)),n(`GRA-250`,2,`descricao`,`Café torrado toda semana. Dúvidas? Chame em (11) 90000-0021.`)}function h(e){let t=(t,n,r,i=null,a=`ativo`)=>e(t,null,{titulo:n,preco:r,gtin:i,status:a,descricao:n,fotos:[`Frente`,`Detalhe`,`Medidas`],atributos:{}});t(1,`CAFE GRAOS SERRA ALTA TROPILHA 1000G`,13490),t(2,`Moeodr elétrico lâminas Lumeira 70g inox`,16990),t(3,`Produto importado cozinha ref. 0218`,28990,d(15)),t(4,`Cafeteira Italiana Lumeira alumínio`,8990),t(3,`Copo vidro duplo Lumeira 250ml par`,9290),t(2,`Filtro papel conico 02 Rio Pardo c/ 100`,2690),t(4,`Moedor dobrável viagem Nanquim 20 g verde`,14490),t(1,`Xícaras Barro Fino com pires`,9990),t(3,`Balança digital de precisão 3 kg`,8990)}function g(e,t){let n=e.run(`INSERT INTO lote (nome, criado_em) VALUES (?, ?)`,`Título: “grão” por “grãos”`,t(75)).id;for(let r of e.all(`SELECT id, preco, titulo FROM anuncio WHERE titulo LIKE 'Café em grãos%' AND produto_id IS NOT NULL ORDER BY id LIMIT 4`)){let i=r.titulo.replace(`grãos`,`grão`);e.run(`INSERT INTO lote_item (lote_id, anuncio_id, campo, antes, depois, estado, tentativas, enviado_em) VALUES (?, ?, 'titulo', ?, ?, 'ok', 1, ?)`,n,r.id,i,r.titulo,t(75)),e.run(`INSERT INTO historico (anuncio_id, em, texto, lote_id) VALUES (?, ?, ?, ?)`,r.id,t(75),`Título: ${i} → ${r.titulo}`,n)}let i=e.run(`INSERT INTO lote (nome, criado_em) VALUES (?, ?)`,`Preço: +5%`,t(3)).id,a=e.all(`SELECT a.id, a.preco, a.titulo FROM anuncio a JOIN produto p ON p.id = a.produto_id WHERE p.categoria IN ('Cafeteiras', 'Moedores') AND a.status = 'ativo' ORDER BY a.id LIMIT 14`),o=e=>`R$ ${(e/100).toFixed(2).replace(`.`,`,`)}`;a.forEach((n,a)=>{let s=r(Math.round(n.preco*1.05),90),[c,l,u]=a===3||a===8||a===11?[`falhou`,a===8?`Limite de envios atingido`:`Canal não respondeu`,2]:a===6?[`conflito`,`Preço mudou depois da prévia`,1]:[`ok`,null,1];e.run(`INSERT INTO lote_item (lote_id, anuncio_id, campo, antes, depois, estado, mensagem, tentativas, enviado_em) VALUES (?, ?, 'preco', ?, ?, ?, ?, ?, ?)`,i,n.id,String(n.preco),String(s),c,l,u,t(3)),c===`ok`?(e.run(`UPDATE anuncio SET preco = ?, atualizado_em = ? WHERE id = ?`,s,t(3),n.id),e.run(`INSERT INTO historico (anuncio_id, em, texto, lote_id) VALUES (?, ?, ?, ?)`,n.id,t(3),`Preço: ${o(n.preco)} → ${o(s)}`,i)):c===`conflito`&&(e.run(`UPDATE anuncio SET preco = ?, atualizado_em = ? WHERE id = ?`,n.preco-500,t(3),n.id),e.run(`INSERT INTO historico (anuncio_id, em, texto) VALUES (?, ?, ?)`,n.id,t(3),`Preço: ${o(n.preco)} → ${o(n.preco-500)}`))})}function _(e){e.exec(`
+    CREATE TABLE IF NOT EXISTS canal (
+      id INTEGER PRIMARY KEY,
+      nome TEXT NOT NULL UNIQUE,
+      regras TEXT NOT NULL CHECK (json_valid(regras)),
+      falha_pct INTEGER NOT NULL DEFAULT 0 CHECK (falha_pct BETWEEN 0 AND 100)
+    );
+    CREATE TABLE IF NOT EXISTS produto (
+      id INTEGER PRIMARY KEY,
+      sku TEXT NOT NULL UNIQUE,
+      nome TEXT NOT NULL,
+      marca TEXT NOT NULL,
+      categoria TEXT NOT NULL,
+      gtin TEXT UNIQUE,
+      preco INTEGER NOT NULL CHECK (preco > 0),
+      atributos TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(atributos))
+    );
+    CREATE TABLE IF NOT EXISTS anuncio (
+      id INTEGER PRIMARY KEY,
+      canal_id INTEGER NOT NULL REFERENCES canal(id),
+      produto_id INTEGER REFERENCES produto(id),
+      codigo TEXT NOT NULL,
+      titulo TEXT NOT NULL,
+      descricao TEXT NOT NULL,
+      preco INTEGER NOT NULL CHECK (preco > 0),
+      status TEXT NOT NULL CHECK (status IN ('rascunho', 'ativo', 'pausado')),
+      gtin TEXT,
+      fotos TEXT NOT NULL CHECK (json_valid(fotos)),
+      atributos TEXT NOT NULL CHECK (json_valid(atributos)),
+      ignorado INTEGER NOT NULL DEFAULT 0 CHECK (ignorado IN (0, 1)),
+      versao INTEGER NOT NULL DEFAULT 1,
+      atualizado_em TEXT NOT NULL,
+      UNIQUE (canal_id, codigo),
+      UNIQUE (canal_id, produto_id)
+    );
+    CREATE INDEX IF NOT EXISTS anuncio_produto ON anuncio (produto_id);
+    CREATE TABLE IF NOT EXISTS lote (
+      id INTEGER PRIMARY KEY,
+      nome TEXT NOT NULL,
+      criado_em TEXT NOT NULL,
+      desfaz_id INTEGER UNIQUE REFERENCES lote(id)
+    );
+    CREATE TABLE IF NOT EXISTS lote_item (
+      id INTEGER PRIMARY KEY,
+      lote_id INTEGER NOT NULL REFERENCES lote(id),
+      anuncio_id INTEGER NOT NULL REFERENCES anuncio(id),
+      campo TEXT NOT NULL CHECK (campo IN ('preco', 'status', 'titulo')),
+      antes TEXT NOT NULL,
+      depois TEXT NOT NULL,
+      estado TEXT NOT NULL DEFAULT 'pendente' CHECK (estado IN ('pendente', 'enviando', 'ok', 'falhou', 'recusado', 'conflito')),
+      mensagem TEXT,
+      tentativas INTEGER NOT NULL DEFAULT 0,
+      enviado_em TEXT,
+      UNIQUE (lote_id, anuncio_id)
+    );
+    CREATE INDEX IF NOT EXISTS lote_item_estado ON lote_item (lote_id, estado);
+    CREATE INDEX IF NOT EXISTS lote_item_anuncio ON lote_item (anuncio_id);
+    CREATE TABLE IF NOT EXISTS historico (
+      id INTEGER PRIMARY KEY,
+      anuncio_id INTEGER NOT NULL REFERENCES anuncio(id) ON DELETE CASCADE,
+      em TEXT NOT NULL,
+      texto TEXT NOT NULL,
+      lote_id INTEGER REFERENCES lote(id)
+    );
+    CREATE INDEX IF NOT EXISTS historico_anuncio ON historico (anuncio_id, id);
+  `)}export{_ as criarTabelas,p as semear};

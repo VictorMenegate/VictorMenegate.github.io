@@ -1,0 +1,1 @@
+export{t as criarExecutor,n as ligarRelogio}from"./executor-BNLdBdZQ.js";

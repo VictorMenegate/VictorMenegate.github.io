@@ -1,0 +1,1 @@
+export{t as POLITICA,n as abrirCiclo,r as emAndamento,i as fecharCiclo,a as guardarLeitura,o as lerConfig,s as lerFontes,c as meiosPadrao,l as registrarCanal,u as rodarCiclo,d as rodarSeDevido}from"./ciclo-Bj3_6gAX.js";
