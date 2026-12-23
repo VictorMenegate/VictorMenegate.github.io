@@ -42,6 +42,15 @@ const medeNomes = () => { for (const [id, n] of nomes) larguras.set(id, n.offset
 document.fonts.ready.then(medeNomes); addEventListener('resize', medeNomes)
 let vivo: string | null = null, nomesNaTela = true
 
+const cargo = $('#cargo')
+let cargoNaTela = false
+/** na subida, o que eu faço fica embaixo do nome pintado, cresce e some junto com ele */
+function porCargo({ nome }: Quadro) {
+  const forca = nome?.forca ?? 0
+  if (forca > .004) { cargo.style.opacity = forca.toFixed(3); cargo.style.transform = `translate(-50%, ${nome!.base.toFixed(1)}px) scale(${nome!.escala.toFixed(4)})`; cargoNaTela = true }
+  else if (cargoNaTela) { cargo.style.opacity = '0'; cargoNaTela = false }
+}
+
 function porNomes(q: Quadro) {
   if (rota.tela !== 'ceu' || q.subida <= .985) { if (nomesNaTela) for (const s of [...nomes.values(), ...nomesRegiao.map(([s]) => s)]) s.classList.remove('vista', 'viva'); nomesNaTela = false; return }
   const w = innerWidth, h = innerHeight, longe = q.zoom <= .68; nomesNaTela = true
@@ -67,20 +76,22 @@ let origem: 'ceu' | 'indice' = 'ceu'
 let chegada = 0
 const pular = $<HTMLButtonElement>('#pular')
 
-/** O índice e o Sobre entram na página aos pedaços, nas folgas, depois que o céu parou: até lá nada deles disputa a rede e o processador com ele. */
-const guardados = [...document.querySelectorAll<HTMLElement>('.grupo, #sobre > *')]
+/** Os projetos e o Sobre entram na página aos pedaços, nas folgas, depois que o céu parou: até lá nada deles disputa a rede e o processador com ele. Quem abriu direto num deles já o tem na tela. */
+const guardados = [...document.querySelectorAll<HTMLElement>('.guarda-indice .grupo, .guarda-sobre #sobre > *')]
 for (const g of guardados) g.hidden = true
-document.documentElement.classList.remove('guarda')
+document.documentElement.classList.remove('guarda-indice', 'guarda-sobre')
 const naFolga = (f: () => void) => { if ('requestIdleCallback' in window) requestIdleCallback(f); else setTimeout(f, 150) }
-/** `ja`: alguém abriu antes, e tudo entra de uma vez */
-function trazPaginas(ja = false) {
+/** `ja`: alguém abriu a página antes, e ela entra inteira de uma vez */
+function trazPaginas(ja?: 'indice' | 'sobre') {
   if (!guardados.length) return
-  if (ja) { for (const g of guardados.splice(0)) g.hidden = false; void $('#indice').offsetHeight }
-  else naFolga(() => { const g = guardados.shift(); if (g) g.hidden = false; trazPaginas() })
+  if (!ja) { naFolga(() => { const g = guardados.shift(); if (g) g.hidden = false; trazPaginas() }); return }
+  const pagina = $('#' + ja), dela = guardados.filter((g) => pagina.contains(g))
+  for (const g of dela) { g.hidden = false; guardados.splice(guardados.indexOf(g), 1) }
+  if (dela.length) void pagina.offsetHeight
 }
 
 function semCeu() {
-  motor = null; trazPaginas(true)
+  motor = null; trazPaginas('indice'); trazPaginas(); document.documentElement.classList.remove('sobe')
   corpo.classList.add('sem-ceu')
   $('#indice').inert = false
   window.__pronto = true
@@ -127,13 +138,13 @@ function remontar() {
 function aplicar(nova: Rota, imediato = false) {
   const antes = rota
   rota = nova
-  if (nova.tela === 'sobre' || nova.tela === 'indice') trazPaginas(true)
+  if (nova.tela === 'sobre' || nova.tela === 'indice') trazPaginas(nova.tela)
   corpo.dataset.tela = nova.tela
   destacar(null)
   if (nova.tela === 'projeto') {
     if (antes.tela !== 'projeto') origem = antes.tela === 'indice' || corpo.classList.contains('sem-ceu') ? 'indice' : 'ceu'
     corpo.dataset.origem = origem
-    pintarFaixa(nova.id, origem === 'indice' ? 'Voltar ao índice' : 'Voltar ao céu')
+    pintarFaixa(nova.id, origem === 'indice' ? 'Voltar aos projetos' : 'Voltar ao céu')
     if (antes.tela === 'projeto') { fecharExemplo(); corpo.classList.remove('chegou') }
     entrar(nova.id, imediato || parado || origem === 'indice')
   } else {
@@ -190,7 +201,7 @@ async function comecar() {
   if (!denovo) { if (subida) sobe(); aplicar(inicial, true); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))) }
   try {
     motor = await criarCeu(canvas, {
-      quadro(q) { porNomes(q); pular.classList.toggle('escuro', q.subida > 0.45); canvas.classList.add('pintou') },
+      quadro(q) { porCargo(q); porNomes(q); pular.classList.toggle('escuro', q.subida > 0.45); canvas.classList.add('pintou') },
       passar(id) { destacar(id); canvas.classList.toggle('aponta', !!id) },
       tocar(id) { if (rota.tela !== 'ceu') return; if (id) ir({ tela: 'projeto', id }); else destacar(null) },
       segurar(id) { destacar(id, false); mostrarPrevia(id, true); navigator.vibrate?.(12) },

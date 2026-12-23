@@ -1,4 +1,4 @@
-import { usoCompleto } from './partes.ts'
+import { emLinha, usoCompleto } from './partes.ts'
 import { projeto } from './projetos.ts'
 
 const el = document.getElementById('exemplo')!
@@ -10,6 +10,7 @@ let aberto: string | null = null
 export function pintarFaixa(id: string, volta: string) {
   const p = projeto(id)!
   $('#exemplo-nome').textContent = p.nome
+  $('#exemplo-pilha').textContent = emLinha(p.pilha)
   $('#exemplo-faz').textContent = p.faz
   $('#exemplo-uso').textContent = usoCompleto(p)
   $('.volta span').textContent = volta

@@ -1,8 +1,8 @@
 export type Regiao = { id: string; nome: string; cor: string }
 
-// A ordem é a da leitura no índice. A cor é a do pigmento da nebulosa.
+// A ordem é a da leitura na página de projetos. A cor é a do pigmento da nebulosa.
 export const REGIOES: Regiao[] = [
-  { id: 'proprios', nome: 'Projetos próprios', cor: '#c99a2e' },
+  { id: 'proprios', nome: 'Por conta própria', cor: '#c99a2e' },
   { id: 'pedidos', nome: 'Pedidos e galpão', cor: '#b9772c' },
   { id: 'produto', nome: 'Produto', cor: '#2f7f74' },
   { id: 'dinheiro', nome: 'Preço e dinheiro', cor: '#7f8a2f' },
@@ -16,6 +16,8 @@ export type Projeto = {
   regiao: string
   faz: string
   uso: string
+  /** do que é feito, começando pelo que as vagas mais pedem */
+  pilha: string[]
   /** arquivos em public/telas/<id>/, sem extensão; a primeira é a de abertura */
   telas: string[]
   codigo?: string
@@ -27,29 +29,36 @@ const CASA = 'https://github.com/VictorMenegate/'
 export const USO_COMUM = 'Já usado numa empresa com mais de 80 funcionários.'
 export const usado = (p: Projeto) => !p.uso.startsWith('Feito para')
 
+/** a base dos 27 que vieram da plataforma da empresa: todos têm também testes, Docker e CI/CD */
+export const BASE = ['React', 'TypeScript', 'Node.js', 'SQL']
+
 const app = (regiao: string, id: string, nome: string, faz: string, uso: string, telas: string[]): Projeto =>
-  ({ id, nome, regiao, faz, uso, telas: ['inicio', ...telas], codigo: CASA + id })
+  ({ id, nome, regiao, faz, uso, pilha: BASE, telas: ['inicio', ...telas], codigo: CASA + id })
 
 export const PROJETOS: Projeto[] = [
-  {
-    id: 'vitral', nome: 'Vitral', regiao: 'proprios', codigo: CASA + 'vitral', telas: ['inicio', 'canal', 'fluxo'],
-    faz: 'Vários chats de programação com IA lado a lado, num app de computador feito em Rust.',
-    uso: 'Uso todo dia para trabalhar com vários agentes de código ao mesmo tempo.',
-  },
   {
     id: 'oihora', nome: 'Oihora', regiao: 'proprios', site: 'https://oihora.com.br', telas: ['inicio', 'exemplo'],
     faz: 'Agenda e atendimento pelo WhatsApp para quem trabalha com hora marcada.',
     uso: 'No ar em oihora.com.br desde dezembro de 2026.',
+    pilha: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Redis', 'LLM'],
   },
   {
-    id: 'interface-linux-windows', nome: 'Interface do Linux', regiao: 'proprios', codigo: CASA + 'interface-linux-windows', telas: ['inicio', 'visao-geral', 'lateral'],
-    faz: 'A barra, as janelas lado a lado e a visão geral que uso no Linux, por cima do Windows.',
-    uso: 'Feita para o meu computador de casa. Por enquanto roda num Windows 11 de teste.',
+    id: 'vitral', nome: 'Vitral', regiao: 'proprios', codigo: CASA + 'vitral', telas: ['inicio', 'canal', 'fluxo'],
+    faz: 'Vários chats de programação com IA lado a lado, num app de computador feito em Rust.',
+    uso: 'Uso todo dia para trabalhar com vários agentes de código ao mesmo tempo.',
+    pilha: ['Agentes de IA', 'Rust', 'CI/CD'],
   },
   {
     id: 'gastos-pessoais', nome: 'Gastos Pessoais', regiao: 'proprios', telas: ['inicio', 'robo', 'extrato'],
     faz: 'As contas da casa num lugar só: orçamento, metas, leitura de extrato e um robô no WhatsApp.',
     uso: 'Uso em casa para acompanhar as contas do mês.',
+    pilha: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'LLM'],
+  },
+  {
+    id: 'interface-linux-windows', nome: 'Interface do Linux', regiao: 'proprios', codigo: CASA + 'interface-linux-windows', telas: ['inicio', 'visao-geral', 'lateral'],
+    faz: 'A barra, as janelas lado a lado e a visão geral que uso no Linux, por cima do Windows.',
+    uso: 'Feita para o meu computador de casa. Por enquanto roda num Windows 11 de teste.',
+    pilha: ['C++', 'QML', 'Python', 'PowerShell'],
   },
   app('pedidos', 'gestao-pedidos', 'Gestão de Pedidos', 'Pedidos de vários canais num formato só, com a margem real de cada um.', 'A equipe consulta os pedidos de todos os canais e confere a margem de cada um.', ['margem', 'canais']),
   app('pedidos', 'wms-expedicao', 'WMS Expedição', 'Separação, conferência e embarque com leitor de código de barras.', 'O galpão separa, confere e despacha os pedidos por aqui.', ['conferencia', 'embarque']),

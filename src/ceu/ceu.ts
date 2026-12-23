@@ -127,14 +127,17 @@ export async function criarCeu(tela: HTMLCanvasElement, ouv: Ouvintes, op: { voa
   const nav = ligaNavegacao(tela.parentElement!, tela, cena, vista, { acorda() { sujo = true; pede() }, livre: () => t === null && !travado && !morto && !querCalma, passar: ouv.passar, tocar: ouv.tocar, segurar: ouv.segurar, girou: ouv.girou })
   /** a vista de agora; atrás do índice o céu olha para cima, sem planetas, e gira com a rolagem */
   const olhar = (): Vista => { if (!calma) return vista; const k = amacia(calma); return { x: vista.x + rola * k, y: vista.y + (CALMO.y - vista.y) * k, z: vista.z * (CALMO.z * cena.dpr / vista.z) ** k } }
+  /** quanto do nome já foi pintado */
+  const nasce = () => Math.min(1, .52 + desde / 2.6)
   const avisa = (v: Vista) => ouv.quadro({
+    nome: (() => { const n = t === null ? null : cena.nomeEm(t, nasce()); return n && { base: (cena.a + n.h) / 2 / cena.dpr, escala: n.s, forca: n.embaixo } })(),
     subida: t === null ? 1 : t / DURACAO, zoom: v.z / casa().z,
     ponto(l) { const o = cena.camera(v).projeta(direcao(l)), d = cena.dpr; return { x: o.x / d, y: o.y / d, frente: o.z > .1 } },
     lugar(id) { const p = cena.pecas.find((c) => c.id === id)!, o = cena.ondeFica(p, v), d = cena.dpr; return { x: o.x / d, y: o.y / d, raio: o.r / d, base: (o.y + o.r * 1.1) / d, frente: o.z > .05 } },
   })
   /** outra resolução: tudo o que está em px do aparelho muda junto */
   const remede = () => { const z = cena.dpr; if (!mede()) return false; const k = cena.dpr / z; vista.z *= k; if (antesDeEntrar) antesDeEntrar.z *= k; nav.reescala(k); return true }
-  const pinta = () => { const v = olhar(); cena.desenha(v, t, calma, Math.min(1, .52 + desde / 2.6)); avisa(v) }
+  const pinta = () => { const v = olhar(); cena.desenha(v, t, calma, nasce()); avisa(v) }
   const chega = () => { t = null; pulo = null; ouv.chegou(); setTimeout(() => { if (t === null && !morto) cena.largaVoo() }, 1500) }
 
   function quadro(agora: number) {

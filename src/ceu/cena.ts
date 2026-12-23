@@ -206,6 +206,12 @@ export class Cena {
   /** a cabeça gira um pouco enquanto sobe */
   private giro(t: number) { return .055 * (1 - mais(.4, 7.4, t)) }
 
+  /** o nome na subida: tamanho em px, quanto cresceu, a força dele e a da linha de baixo, que só entra com o nome já escrito; null quando a câmera passou por ele */
+  nomeEm(t: number, nasce = 1) {
+    const { l, a, nome } = this, d = 2.0 - altura(t), forca = d > .10 ? suave(.55, 1.25, d) : 0; if (!nome || forca <= 0) return null
+    const s = 2.0 / d, w = (l < a ? .92 : .60) * l * s; return { w, h: w * nome.a / nome.l, s, forca, embaixo: forca * suave(.86, 1, nasce) }
+  }
+
   private voo(t: number, cz: number, dentro: boolean, nasce: number) {
     const { gl, l, a } = this, emPe = l < a, gira = this.giro(t)
     if (dentro) this.trav!.assenta(this.ruido, l / a)
@@ -213,8 +219,8 @@ export class Cena {
     for (const { c, z } of lista) {
       const d = z - cz, s = z / d
       if (!c) { // o nome fica no meio do buraco azul, e a câmera passa por ele
-        if (!this.nome) continue
-        const w = (emPe ? .92 : .60) * l * s, h = w * this.nome.a / this.nome.l, f = suave(.55, 1.25, d); if (f <= 0) continue
+        const n = this.nomeEm(t); if (!n || !this.nome) continue
+        const { w, h, forca: f } = n
         const p = programaDe(gl, VS_PLACA, FS_NOME); gl.useProgram(p.p); gl.uniform2f(p.u('uTela'), l, a); liga(gl, p, 'uT', 0, this.nome.t); liga(gl, p, 'uRuido', 1, this.ruido.t)
         gl.uniform4f(p.u('uRet'), l / 2 - w / 2, a / 2 - h * .5, w, h); gl.uniform2f(p.u('uAsp'), this.nome.l / this.nome.a, 1); gl.uniform1f(p.u('uNasce'), nasce); gl.uniform1f(p.u('uForca'), f); quadro(gl); continue
       }

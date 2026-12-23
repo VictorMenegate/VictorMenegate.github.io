@@ -7,6 +7,8 @@ export type Quadro = {
   ponto(l: { x: number; y: number }): { x: number; y: number; frente: boolean }
   /** aproximação: 1 na vista de chegada */
   zoom: number
+  /** na subida, o nome pintado: a base em px, quanto cresceu desde o começo e a força (0 a 1) do texto embaixo dele; null depois que passou */
+  nome: { base: number; escala: number; forca: number } | null
 }
 
 export type Motor = {
