@@ -1,0 +1,17 @@
+{
+  "name": "exemplo-oihora",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test 'testes/*.test.ts'",
+    "check": "tsc --noEmit && node --test 'testes/*.test.ts'"
+  },
+  "devDependencies": {
+    "@fontsource-variable/outfit": "^5.2.8",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

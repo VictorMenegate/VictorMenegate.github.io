@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Oihora: exemplo de agenda que se marca pela conversa</title>
+<meta name="description" content="Converse como cliente e veja a agenda do profissional se preencher. Exemplo que roda no navegador, sem enviar nada.">
+<meta name="theme-color" content="#100f17">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<script type="module" src="./src/main.ts"></script>
+</head>
+<body data-aba="conversa">
+<div id="app">
+<header class="topo">
+<h1><span class="so-leitor">Oihora, exemplo da agenda que se marca pela conversa</span>
+<svg class="logo" viewBox="0 0 734.21 187" aria-hidden="true"><g fill="currentColor"><path fill-rule="evenodd" d="M0 119a68 68 0 1 0 136 0a68 68 0 1 0 -136 0ZM38 119a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z"/><path d="M222.86 0h38v187h-38z"/><path d="M222.86 109.48a58.48 58.48 0 0 1 116.96 0V187h-38V109.48a20.48 20.48 0 0 0 -40.96 0Z"/><path fill-rule="evenodd" d="M354.82 119a68 68 0 1 0 136 0a68 68 0 1 0 -136 0ZM392.82 119a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z"/><path d="M509.57 51h38v136h-38zM509.57 51h58.48v38h-58.48z"/><path d="M509.57 109.48A58.48 58.48 0 0 1 589.96 55.26L575.72 90.49A20.48 20.48 0 0 0 547.57 109.48Z"/><path fill-rule="evenodd" d="M598.21 119a68 68 0 1 0 136 0a68 68 0 1 0 -136 0ZM636.21 119a30 30 0 1 0 60 0a30 30 0 1 0 -60 0Z"/><path d="M696.21 51h38v136h-38zM666.21 51h68v38h-68zM666.21 149h68v38h-68z"/></g><g class="logo-i"><circle cx="174.18" cy="56.56" r="23.18"/><rect x="151" y="104.04" width="46.36" height="82.96" rx="23.18"/></g></svg></h1>
+<div class="negocios" role="group" aria-label="Escolha o negócio do exemplo"></div>
+<p class="aviso"><span>Exemplo<span class="longo"> no navegador</span>, nada é enviado.</span> <a href="https://oihora.com.br" target="_blank" rel="noopener">oihora.com.br</a></p>
+</header>
+
+<div class="abas" role="group" aria-label="O que ver">
+<button type="button" data-aba="conversa">Conversa<span class="novidade" hidden></span></button>
+<button type="button" data-aba="agenda">Agenda<span class="novidade" hidden></span></button>
+</div>
+
+<main>
+<section class="lado-telefone" aria-label="Conversa, você é o cliente">
+<p class="legenda">Você é o cliente</p>
+<button type="button" class="resumo" aria-label="Abrir a agenda"></button>
+<div class="telefone">
+<header><span class="sigla" aria-hidden="true"></span><strong class="quem"></strong><span class="online">online</span><button type="button" class="recomecar" title="Recomeçar este exemplo" aria-label="Recomeçar este exemplo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button></header>
+<div class="papo" role="log" aria-label="Mensagens" tabindex="0"></div>
+<div class="prontas" role="group" aria-label="Mensagens prontas"></div>
+<form class="escrever"><label class="so-leitor" for="texto">Mensagem</label><input id="texto" autocomplete="off" enterkeyhint="send" maxlength="160"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
+</div>
+</section>
+
+<section class="lado-agenda" aria-label="Agenda do profissional">
+<div class="semana">
+<div class="semana-topo">
+<div><p class="legenda"></p><h2 class="titulo"></h2></div>
+<div class="relogio"><p class="relogio-hora"><span class="so-leitor">Relógio do exemplo: </span><time></time><span class="relogio-dia"></span></p>
+<div class="relogio-botoes"><button type="button" class="vespera"></button><button type="button" class="mais-hora" aria-label="Avançar uma hora">+1 h</button><button type="button" class="mais-dia" aria-label="Avançar um dia">+1 dia</button></div></div>
+</div>
+<div class="dias"></div>
+</div>
+<div class="folha">
+<header class="folha-topo"><button type="button" class="seta" data-passo="-1" aria-label="Dia anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div class="folha-dia" aria-live="polite"><h3></h3><p></p></div><button type="button" class="seta" data-passo="1" aria-label="Próximo dia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></header>
+<div class="linhas"></div>
+<aside class="lateral"></aside>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

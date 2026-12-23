@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Victor Menegate</title>
+<meta name="description" content="Um céu em aquarela em que cada constelação é um projeto de Victor Menegate, com exemplo que abre no navegador.">
+<meta name="theme-color" content="#16315f">
+<meta property="og:title" content="Victor Menegate">
+<meta property="og:description" content="Um céu em aquarela em que cada constelação é um projeto.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://victormenegate.github.io/">
+<meta property="og:image" content="https://victormenegate.github.io/capa.jpg">
+<meta property="og:image:alt" content="O nome Victor Menegate pintado entre nuvens de aquarela">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<script type="module" src="./src/main.ts"></script>
+</head>
+<body data-tela="ceu">
+<div id="palco">
+<canvas id="ceu" aria-hidden="true"></canvas>
+<nav id="nomes" aria-label="Constelações"><!--nomes--></nav>
+</div>
+
+<header id="topo">
+<h1><a href="#/">Victor Menegate</a></h1>
+<nav aria-label="Páginas"><a href="#/indice">Índice</a><a href="#/sobre">Sobre</a></nav>
+</header>
+
+<button id="pular" type="button" hidden>Pular</button>
+<button id="rever" type="button">Rever a subida</button>
+
+<main>
+<article id="ficha" class="papel" aria-labelledby="ficha-nome" inert></article>
+
+<section id="sobre" class="papel" aria-labelledby="sobre-titulo" inert>
+<button class="fechar" type="button" data-fechar>Fechar</button>
+<img class="retrato" src="retrato.webp" width="720" height="900" alt="Retrato em aquarela de Victor Menegate, com um céu de estrelas atrás">
+<div class="sobre-texto">
+<h2 id="sobre-titulo" tabindex="-1">Victor Menegate</h2>
+<p>Faço sistemas para o trabalho do dia a dia: pedido, galpão, preço, campanha, atendimento.</p>
+<p>Vinte e sete constelações deste céu nasceram numa plataforma interna, usada por uma empresa com mais de 80 funcionários. Aqui elas estão reescritas do zero, cada uma num repositório aberto, com dados inventados.</p>
+<p>Vitral e Oihora são projetos meus.</p>
+<p class="sobre-ir"><a href="https://github.com/VictorMenegate" target="_blank" rel="noopener">GitHub</a></p>
+</div>
+</section>
+
+<section id="indice" class="papel" aria-labelledby="indice-titulo" inert>
+<div class="indice-dentro">
+<div class="indice-topo"><h2 id="indice-titulo" tabindex="-1">Índice</h2><a href="#/" class="volta">Voltar ao céu</a></div>
+<!--indice-->
+</div>
+</section>
+</main>
+
+<section id="exemplo" aria-labelledby="exemplo-nome" inert>
+<div class="exemplo-folha"></div>
+<div class="exemplo-barra papel">
+<button type="button" class="volta" data-fechar>Voltar</button>
+<h2 id="exemplo-nome" tabindex="-1"></h2>
+<a class="exemplo-aba" target="_blank" rel="noopener">Abrir em outra aba</a>
+</div>
+</section>
+<noscript><style>#indice{position:static!important;visibility:visible!important;opacity:1!important;transform:none!important}#palco,#pular,#rever{display:none}</style></noscript>
+</body>
+</html>

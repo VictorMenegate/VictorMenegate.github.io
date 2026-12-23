@@ -1,0 +1,6 @@
+node_modules
+dist
+# os 27 exemplos vêm do build:demo de cada repositório (pnpm exemplos)
+public/exemplos/*
+!public/exemplos/vitral
+!public/exemplos/oihora
