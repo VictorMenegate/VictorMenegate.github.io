@@ -1,5 +1,5 @@
-import { VS_CHEIO, absorve, apagar, cheio, liga, programa, textura, type GL, type Prog, type Tex } from './gl.ts'
-import { COMUM } from './ruido.ts'
+import { VS_CHEIO, absorve, apagar, cheio, liga, programa, textura, type GL, type Prog, type Tex } from '../ceu/gl.ts'
+import { COMUM } from '../ceu/ruido.ts'
 
 /** Três borrões de raios diferentes numa passada só: r = máscara, g = contorno à mão, b = borda da poça, a = miolo. */
 const FS_BORRA = `precision highp float;
@@ -94,5 +94,3 @@ export class Aguada {
     return pronta
   }
 }
-
-export const FONTES_AGUADA: [string, string][] = [[VS_CHEIO, FS_BORRA], [VS_CHEIO, FS_PECA], [VS_CHEIO, FS_GUARDA]]

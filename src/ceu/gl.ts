@@ -2,9 +2,9 @@ export type GL = WebGL2RenderingContext
 export type Prog = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }
 export type Tex = { t: WebGLTexture; l: number; a: number; fb: WebGLFramebuffer | null }
 
-let prontos = new Map<string, WebGLProgram>()
+let prontos = new Map<string, WebGLProgram>(), conferidos = new WeakSet<WebGLProgram>()
 /** céu novo, placa nova: o que ficou por compilar era da outra */
-export const esquece = () => { prontos = new Map() }
+export const esquece = () => { prontos = new Map(); conferidos = new WeakSet() }
 /** manda compilar sem esperar: o driver trabalha em paralelo e ninguém trava a página */
 export function adianta(gl: GL, vs: string, fs: string) {
   const p = gl.createProgram()!
@@ -13,13 +13,26 @@ export function adianta(gl: GL, vs: string, fs: string) {
 }
 /** verdade quando o navegador desenha pelo processador, sem placa de vídeo */
 export function semPlaca(gl: GL) { const x = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) }
-export async function esperaProgramas(gl: GL) {
-  const x = gl.getExtension('KHR_parallel_shader_compile'); if (!x) return
-  while (!gl.isContextLost() && [...prontos.values()].some((p) => !gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR))) await new Promise((ok) => setTimeout(ok, 12))
+export type Fontes = [vs: string, fs: string][]
+const dorme = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+/** Espera a placa receber tudo o que foi mandado, sem segurar a página: qualquer pergunta feita antes disso trava quem pergunta. */
+export async function espera(gl: GL, passo = 8) {
+  const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return
+  gl.flush(); do await dorme(passo); while (!gl.isContextLost() && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED)
+  gl.deleteSync(s)
+}
+/** Compila uma lista e volta quando ela está pronta. `semPressa`: quem não sabe avisar que terminou (Firefox) ganha um tempo antes da pergunta, que ali trava a página. */
+export async function compila(gl: GL, fontes: Fontes, semPressa = false) {
+  const lista = fontes.map(([v, f]) => prontos.get(v + f) ?? adianta(gl, v, f)), x = gl.getExtension('KHR_parallel_shader_compile')
+  await espera(gl, semPressa ? 40 : 8)
+  if (!x) { if (semPressa) await dorme(1500) }
+  else while (!gl.isContextLost() && lista.some((p) => !gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR))) await dorme(semPressa ? 60 : 8)
+  // com a placa parada, conferir é de graça; no meio do desenho, cada conferência esperaria por ele
+  for (const p of lista) if (gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.getUniformLocation(p, 'uT'); conferidos.add(p) }
 }
 export function programa(gl: GL, vs: string, fs: string): Prog {
   const p = prontos.get(vs + fs) ?? adianta(gl, vs, fs); prontos.delete(vs + fs)
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+  if (!conferidos.has(p) && !gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
     const s = gl.getAttachedShaders(p)!.find((x) => !gl.getShaderParameter(x, gl.COMPILE_STATUS)), log = (s && gl.getShaderInfoLog(s)) ?? gl.getProgramInfoLog(p) ?? '', n = Number(/0:(\d+)/.exec(log)?.[1] ?? 0)
     throw new Error(`${log.slice(0, 400)} | ${(s ? gl.getShaderSource(s) ?? '' : '').split('\n')[n - 1] ?? ''}`)
   }
@@ -48,6 +61,15 @@ export function textura(gl: GL, l: number, a: number, op: Op = {}): Tex {
   }
   return { t, l, a, fb }
 }
+
+/** seis faces quadradas em volta de quem olha */
+export type Cubo = { t: WebGLTexture; lado: number }
+export function cubo(gl: GL, lado: number): Cubo {
+  const t = gl.createTexture()!, C = gl.TEXTURE_CUBE_MAP; gl.bindTexture(C, t); gl.texStorage2D(C, 1 + Math.floor(Math.log2(lado)), gl.RGBA8, lado, lado)
+  gl.texParameteri(C, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(C, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(C, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(C, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  return { t, lado }
+}
+export function ligaCubo(gl: GL, p: Prog, nome: string, un: number, c: Cubo) { gl.activeTexture(gl.TEXTURE0 + un); gl.bindTexture(gl.TEXTURE_CUBE_MAP, c.t); gl.uniform1i(p.u(nome), un) }
 
 export function apagar(gl: GL, ...ts: Tex[]) { for (const t of ts) { gl.deleteTexture(t.t); if (t.fb) gl.deleteFramebuffer(t.fb) } }
 

@@ -1,5 +1,30 @@
-import { VS_CHEIO, cheio, liga, programa, textura, apagar, type GL, type Prog, type Tex } from './gl.ts'
+import { VS_CHEIO, cheio, liga, programa, textura, apagar, type Fontes, type GL, type Prog, type Tex } from './gl.ts'
 import { COMUM } from './ruido.ts'
+
+/** Ruído em 3D, em azulejo: r = ondas, gba = couves de três tamanhos. */
+const N3 = 64
+const FS_RUIDO3 = `${COMUM}
+in vec2 vUv; out vec4 o; uniform float uZ;
+uvec3 h3(uvec3 v){ v = v*1664525u + 1013904223u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; v ^= v>>16u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; return v; }
+vec3 so(ivec3 i, int per){ i = ((i%per)+per)%per; return vec3(h3(uvec3(i)+uvec3(per*97)) & 0xffffu)/65535.; }
+float worley(vec3 p, int per){ p *= float(per); ivec3 b = ivec3(floor(p)); vec3 f = fract(p); float m = 9.;
+  for (int k=0;k<27-uMenos;k++){ ivec3 c = ivec3(k%3,(k/3)%3,k/9)-1; vec3 d = vec3(c)+so(b+c,per)-f; m = min(m, dot(d,d)); } return 1.-min(1.,sqrt(m)); }
+float perlin(vec3 p, int per){ p *= float(per); ivec3 b = ivec3(floor(p)); vec3 f = fract(p), u = f*f*f*(f*(f*6.-15.)+10.); float s = 0.;
+  for (int k=0;k<8-uMenos;k++){ ivec3 c = ivec3(k&1,(k>>1)&1,k>>2); vec3 g = so(b+c,per)*2.-1.; vec3 w = mix(1.-u,u,vec3(c)); s += w.x*w.y*w.z*dot(g,f-vec3(c)); } return s; }
+void main(){
+  vec3 p = vec3(vUv, uZ);
+  o = vec4(clamp(.5+.72*(perlin(p,4)+.5*perlin(p+.37,8)+.25*perlin(p+.71,16)),0.,1.), worley(p,4), worley(p+.21,8), worley(p+.43,16));
+}`
+export function ruido3(gl: GL): WebGLTexture {
+  const n3 = gl.createTexture()!, fb = gl.createFramebuffer()!, pr = programa(gl, VS_CHEIO, FS_RUIDO3)
+  gl.bindTexture(gl.TEXTURE_3D, n3); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, N3, N3, N3)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, e, gl.REPEAT)
+  gl.disable(gl.BLEND); gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, N3, N3)
+  for (let z = 0; z < N3; z++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, n3, 0, z); gl.uniform1f(pr.u('uZ'), (z + .5) / N3); cheio(gl) }
+  gl.deleteFramebuffer(fb)
+  return n3
+}
 
 /**
  * A travessia: a câmera olha para cima e sobe por dentro das nuvens, calculadas ao vivo como volume.
@@ -67,7 +92,7 @@ void main(){ vec2 q = vUv*vec2(uAsp,1.); vec2 t = vec2(texture(uRuido,q*1.9).r, 
 
 export class Travessia {
   gl: GL; n3: WebGLTexture; p: Prog; as: Prog; t: Tex | null = null
-  constructor(gl: GL, n3: WebGLTexture) { this.gl = gl; this.n3 = n3; this.p = programa(gl, VS_CHEIO, FS_TRAVESSIA); this.as = programa(gl, VS_CHEIO, FS_ASSENTA) }
+  constructor(gl: GL) { this.gl = gl; this.n3 = ruido3(gl); this.p = programa(gl, VS_CHEIO, FS_TRAVESSIA); this.as = programa(gl, VS_CHEIO, FS_ASSENTA) }
   /** calcula o volume visto da altura z; `parte` é a fração da resolução da tela */
   calcula(l: number, a: number, z: number, giro: number, parte: number, passos: number) {
     const { gl, p } = this, w = Math.max(64, Math.round(l * parte)), h = Math.max(64, Math.round(a * parte))
@@ -80,4 +105,4 @@ export class Travessia {
   assenta(ruido: Tex, asp: number) { const { gl, as: p } = this; gl.useProgram(p.p); liga(gl, p, 'uT', 0, this.t!.t); liga(gl, p, 'uRuido', 1, ruido.t); gl.uniform1f(p.u('uAsp'), asp); cheio(gl) }
   apaga() { const { gl } = this; gl.deleteTexture(this.n3); if (this.t) apagar(gl, this.t); this.t = null }
 }
-export const FONTES_TRAVESSIA: [string, string][] = [[VS_CHEIO, FS_TRAVESSIA], [VS_CHEIO, FS_ASSENTA]]
+export const FONTES_TRAVESSIA: Fontes = [[VS_CHEIO, FS_RUIDO3], [VS_CHEIO, FS_TRAVESSIA], [VS_CHEIO, FS_ASSENTA]]

@@ -41,6 +41,16 @@ export const PROJETOS: Projeto[] = [
     faz: 'Agenda e atendimento pelo WhatsApp para quem trabalha com hora marcada.',
     uso: 'No ar em oihora.com.br desde dezembro de 2026.',
   },
+  {
+    id: 'interface-linux-windows', nome: 'Interface do Linux', regiao: 'proprios', codigo: CASA + 'interface-linux-windows', telas: ['inicio', 'visao-geral', 'lateral'],
+    faz: 'A barra, as janelas lado a lado e a visão geral que uso no Linux, por cima do Windows.',
+    uso: 'Feita para o meu computador de casa. Por enquanto roda num Windows 11 de teste.',
+  },
+  {
+    id: 'gastos-pessoais', nome: 'Gastos Pessoais', regiao: 'proprios', telas: ['inicio', 'robo', 'extrato'],
+    faz: 'As contas da casa num lugar só: orçamento, metas, leitura de extrato e um robô no WhatsApp.',
+    uso: 'Uso em casa para acompanhar as contas do mês.',
+  },
   app('pedidos', 'gestao-pedidos', 'Gestão de Pedidos', 'Pedidos de vários canais num formato só, com a margem real de cada um.', 'A equipe consulta os pedidos de todos os canais e confere a margem de cada um.', ['margem', 'canais']),
   app('pedidos', 'wms-expedicao', 'WMS Expedição', 'Separação, conferência e embarque com leitor de código de barras.', 'O galpão separa, confere e despacha os pedidos por aqui.', ['conferencia', 'embarque']),
   app('pedidos', 'sincronizador-estoque', 'Sincronizador de Estoque', 'Calcula o estoque certo de cada canal, publica a diferença e segura o que parece erro.', 'Roda sozinho o dia todo e atualiza o estoque em cada canal de venda.', ['canais', 'divergencias']),
@@ -74,9 +84,3 @@ export const projeto = (id: string) => PROJETOS.find((p) => p.id === id)
 export const regiaoDe = (p: Projeto) => REGIOES.find((r) => r.id === p.regiao)!
 export const daRegiao = (id: string) => PROJETOS.filter((p) => p.regiao === id)
 export const ehProprio = (p: Projeto) => p.regiao === 'proprios'
-
-/** Vizinho na ordem do índice, dando a volta no fim. */
-export function vizinho(id: string, passo: 1 | -1): Projeto {
-  const i = PROJETOS.findIndex((p) => p.id === id)
-  return PROJETOS[(i + passo + PROJETOS.length) % PROJETOS.length]
-}

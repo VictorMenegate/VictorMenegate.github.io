@@ -1,24 +1,11 @@
-import { VS_CHEIO, cheio, programa, sorteio, textura, type GL, type Tex } from './gl.ts'
-import { COMUM } from './ruido.ts'
+import { VS_CHEIO, cheio, programa, sorteio, textura, type GL, type Tex } from '../ceu/gl.ts'
+import { COMUM } from '../ceu/ruido.ts'
+import { ruido3 } from '../ceu/travessia.ts'
 
 /**
  * Nuvens com volume de verdade: um campo de densidade em 3D, iluminado por dentro (a luz perde força ao atravessar o vapor),
  * calculado uma vez. Só depois vira aquarela: o claro é papel que sobra, a sombra é aguada com borda que seca aqui e ali.
  */
-const N3 = 64
-const FS_RUIDO3 = `${COMUM}
-in vec2 vUv; out vec4 o; uniform float uZ;
-uvec3 h3(uvec3 v){ v = v*1664525u + 1013904223u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; v ^= v>>16u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; return v; }
-vec3 so(ivec3 i, int per){ i = ((i%per)+per)%per; return vec3(h3(uvec3(i)+uvec3(per*97)) & 0xffffu)/65535.; }
-float worley(vec3 p, int per){ p *= float(per); ivec3 b = ivec3(floor(p)); vec3 f = fract(p); float m = 9.;
-  for (int k=0;k<27-uMenos;k++){ ivec3 c = ivec3(k%3,(k/3)%3,k/9)-1; vec3 d = vec3(c)+so(b+c,per)-f; m = min(m, dot(d,d)); } return 1.-min(1.,sqrt(m)); }
-float perlin(vec3 p, int per){ p *= float(per); ivec3 b = ivec3(floor(p)); vec3 f = fract(p), u = f*f*f*(f*(f*6.-15.)+10.); float s = 0.;
-  for (int k=0;k<8-uMenos;k++){ ivec3 c = ivec3(k&1,(k>>1)&1,k>>2); vec3 g = so(b+c,per)*2.-1.; vec3 w = mix(1.-u,u,vec3(c)); s += w.x*w.y*w.z*dot(g,f-vec3(c)); } return s; }
-void main(){
-  vec3 p = vec3(vUv, uZ);
-  o = vec4(clamp(.5+.72*(perlin(p,4)+.5*perlin(p+.37,8)+.25*perlin(p+.71,16)),0.,1.), worley(p,4), worley(p+.21,8), worley(p+.43,16));
-}`
-
 const FS_VOLUME = `${COMUM} precision highp sampler3D;
 in vec2 vUv; out vec4 o;
 uniform sampler3D uN; uniform vec4 uBolas[24]; uniform int uQtd; uniform float uSem, uAspecto, uFio, uChao;
@@ -89,19 +76,8 @@ function cumulo(sem: number, larg: number, alto: number, qtd: number, chao: numb
   return v.slice(0, 24)
 }
 
-export function ruido3(gl: GL): WebGLTexture {
-  const n3 = gl.createTexture()!, fb = gl.createFramebuffer()!, pr = programa(gl, VS_CHEIO, FS_RUIDO3)
-  gl.bindTexture(gl.TEXTURE_3D, n3); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, N3, N3, N3)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, e, gl.REPEAT)
-  gl.disable(gl.BLEND); gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, N3, N3)
-  for (let z = 0; z < N3; z++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, n3, 0, z); gl.uniform1f(pr.u('uZ'), (z + .5) / N3); cheio(gl) }
-  gl.deleteFramebuffer(fb)
-  return n3
-}
-
-/** Tudo que a entrada usa. `folego` cede um quadro entre pedaços, para a página não travar enquanto pinta. */
-export async function assaNuvens(gl: GL, folego: () => Promise<void>): Promise<{ nuvens: Tex[]; dia: Tex; n3: WebGLTexture }> {
+/** As cinco nuvens soltas e o céu do dia. */
+export function assaNuvens(gl: GL): { nuvens: Tex[]; dia: Tex } {
   const n3 = ruido3(gl)
   const com3 = (u: WebGLUniformLocation | null) => { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_3D, n3); gl.uniform1i(u, 4) }
 
@@ -112,13 +88,12 @@ export async function assaNuvens(gl: GL, folego: () => Promise<void>): Promise<{
     for (let i = 0; i < F; i++) {
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.l, t.a); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor(A * i / F), t.l, Math.ceil(A / F) + 1)
       gl.useProgram(pv.p); com3(pv.u('uN')); gl.uniform4fv(pv.u('uBolas'), b.flat()); gl.uniform1i(pv.u('uQtd'), b.length); gl.uniform1f(pv.u('uSem'), sem * .137); gl.uniform1f(pv.u('uAspecto'), asp); gl.uniform1f(pv.u('uFio'), fio); gl.uniform1f(pv.u('uChao'), chao); cheio(gl); gl.disable(gl.SCISSOR_TEST)
-      if (i % 2) await folego()
     }
     gl.bindTexture(gl.TEXTURE_2D, t.t); gl.generateMipmap(gl.TEXTURE_2D); nuvens.push(t)
   }
-  const dia = textura(gl, 1400, 1400, { mip: true }), pd = programa(gl, VS_CHEIO, FS_DIA)
+  const dia = textura(gl, 1024, 1024, { mip: true }), pd = programa(gl, VS_CHEIO, FS_DIA)
   gl.useProgram(pd.p); gl.bindFramebuffer(gl.FRAMEBUFFER, dia.fb); gl.viewport(0, 0, dia.l, dia.a); cheio(gl); gl.bindTexture(gl.TEXTURE_2D, dia.t); gl.generateMipmap(gl.TEXTURE_2D)
   gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_3D, null); gl.activeTexture(gl.TEXTURE0)
-  return { nuvens, dia, n3 }
+  gl.deleteTexture(n3)
+  return { nuvens, dia }
 }
-export const FONTES_VOO: [string, string][] = [[VS_CHEIO, FS_RUIDO3], [VS_CHEIO, FS_VOLUME], [VS_CHEIO, FS_DIA]]

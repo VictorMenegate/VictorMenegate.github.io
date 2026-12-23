@@ -1,33 +1,43 @@
-import type { Regiao } from '../projetos.ts'
+import type { V3 } from './camera.ts'
 
-/** O mapa do espaço, em unidades de mundo (1 unidade = 1 px com aproximação 1; y cresce para baixo). */
-export const MUNDO = { l: 6400, a: 4000 }
-/** Quadro de uma constelação, em unidades dela. */
-export const QUADRO = 400
-
-/** x, y do centro, e = escala, g = giro em graus (nenhuma constelação nasce no prumo). */
-export type Lugar = { x: number; y: number; e: number; g: number }
-const L = (x: number, y: number, e: number, g: number): Lugar => ({ x, y, e, g })
+/**
+ * O céu é a parede de dentro de uma esfera, e a vista gira no meio dela. x = longitude, y = latitude (cresce para baixo), em unidades de mundo:
+ * 1 unidade = 1 px com aproximação 1. RAIO é o raio da esfera dos planetas; dar a volta inteira custa VOLTA.
+ */
+export const RAIO = 2100
+export const VOLTA = 2 * Math.PI * RAIO
+export const GRAU = RAIO * Math.PI / 180
+/** até onde se olha para cima e para baixo */
+export const TETO = 62 * GRAU
+export type Lugar = { x: number; y: number }
+const L = (longitude: number, latitude: number): Lugar => ({ x: longitude * GRAU, y: -latitude * GRAU })
+/** Os projetos próprios de frente para a chegada; os outros em volta, cada região no seu setor, 30 graus ou mais entre vizinhos. */
 export const LUGARES: Record<string, Lugar> = {
-  vitral: L(-400, -90, 1.28, -7), oihora: L(360, 90, 1.22, 6),
-  'ciclo-lancamentos': L(-1080, -480, 1.25, 4), 'cadastro-produtos': L(-1800, -330, 1.1, -10), 'banco-fotos': L(-1640, -1130, 1.12, 8),
-  'gestor-anuncios': L(-2480, -960, 1.12, -6), 'radar-nichos': L(-820, -1250, 1.12, 12),
-  'analytics-loja': L(1020, -500, 1.3, -8), 'ads-painel': L(1780, -330, 1.12, 9), 'calendario-marketing': L(1560, -1180, 1.12, -12),
-  'gestao-creators': L(2440, -1010, 1.12, 5), 'radar-cupons': L(640, -1270, 1.12, 10),
-  'gestao-pedidos': L(-1430, 340, 1.12, -9), 'wms-expedicao': L(-2200, 260, 1.2, 4), 'sincronizador-estoque': L(-1330, 1060, 1.16, -7),
-  'compras-estoque': L(-2720, 860, 1.08, 8), 'conciliacao-frete': L(-2010, 940, 1.12, -4), 'motor-brindes': L(-2260, 1540, 1.08, 9),
-  'regua-precos': L(1500, 330, 1.12, -8), 'gestor-promocoes': L(2290, 210, 1.15, 5), 'financeiro-pme': L(1960, 920, 1.12, 7), 'leitor-nfe': L(2680, 900, 1.08, -6),
-  'central-alertas': L(-640, 600, 1.25, 6), 'fluxo-automacoes': L(800, 640, 1.25, -5), 'crm-atendimento': L(80, 930, 1.1, 8),
-  'agenda-contatos': L(-660, 1500, 1.08, -11), 'quadro-tarefas': L(60, 1540, 1.08, 3), 'painel-vendas-tv': L(760, 1500, 1.08, -7), 'agente-aprovacoes': L(1480, 1480, 1.08, 10),
+  vitral: L(-14, 13), oihora: L(12, -12), 'interface-linux-windows': L(35, 11), 'gastos-pessoais': L(-36, -10),
+  'regua-precos': L(79, -13), 'gestor-promocoes': L(45, -29), 'financeiro-pme': L(76, 22), 'leitor-nfe': L(13, -47),
+  'ads-painel': L(80, -48), 'analytics-loja': L(115, 13), 'calendario-marketing': L(134, -52), 'gestao-creators': L(110, 47), 'radar-cupons': L(56, 51),
+  'crm-atendimento': L(-167, -13), 'agenda-contatos': L(118, -21), 'quadro-tarefas': L(-166, -47), 'painel-vendas-tv': L(151, 16), 'central-alertas': L(157, -19), 'fluxo-automacoes': L(164, 49), 'agente-aprovacoes': L(-170, 22),
+  'cadastro-produtos': L(-133, -27), 'banco-fotos': L(-101, 29), 'ciclo-lancamentos': L(-135, 12), 'gestor-anuncios': L(-137, 46), 'radar-nichos': L(-103, -48),
+  'gestao-pedidos': L(-66, 47), 'wms-expedicao': L(-13, 48), 'sincronizador-estoque': L(-67, 14), 'compras-estoque': L(-72, -24), 'conciliacao-frete': L(-101, -7), 'motor-brindes': L(-39, -46),
 }
 
-/** Onde fica o miolo da nebulosa de cada região, e onde o nome dela aparece de longe. */
-export const NEBULOSAS: Record<Regiao['id'], { x: number; y: number }> = {
-  proprios: { x: 0, y: -40 }, produto: { x: -1640, y: -760 }, marketing: { x: 1680, y: -780 }, pedidos: { x: -1980, y: 760 }, dinheiro: { x: 2090, y: 560 }, equipe: { x: 120, y: 1260 },
+/** a direção de um lugar visto do meio da esfera: x para a direita, y para cima, z para a frente */
+export const direcao = ({ x, y }: Lugar): V3 => { const lo = x / RAIO, la = -y / RAIO, c = Math.cos(la); return [c * Math.sin(lo), Math.sin(la), c * Math.cos(lo)] }
+export const lugarDe = (d: V3): Lugar => ({ x: Math.atan2(d[0], d[2]) * RAIO, y: -Math.asin(Math.max(-1, Math.min(1, d[1] / Math.hypot(...d)))) * RAIO })
+/** a mesma longitude, contada do lado mais perto de x0 */
+export const pertoDe = (x: number, x0: number) => x - VOLTA * Math.round((x - x0) / VOLTA)
+/** ângulo entre dois lugares, em unidades de mundo */
+export const separa = (a: Lugar, b: Lugar) => { const p = direcao(a), q = direcao(b); return Math.acos(Math.max(-1, Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2]))) * RAIO }
+
+/** Onde o nome de cada região aparece de longe: o ponto mais folgado perto do meio dela, contando que o nome é largo. */
+export function meioDaRegiao(ids: string[], raio: (id: string) => number): Lugar {
+  const m = ids.map((i) => direcao(LUGARES[i])).reduce((s, d) => [s[0] + d[0], s[1] + d[1], s[2] + d[2]] as const, [0, 0, 0] as const), c = lugarDe(m); let melhor = c, nota = -Infinity
+  for (let dx = -20; dx <= 20; dx += 2) for (let dy = -24; dy <= 24; dy += 2) {
+    const y = Math.max(-34 * GRAU, Math.min(34 * GRAU, c.y + dy * GRAU)), p = { x: c.x + dx * GRAU / Math.cos(y / RAIO), y }
+    const folga = Math.min(...Object.entries(LUGARES).map(([i, l]) => Math.hypot(Math.max(0, Math.abs(pertoDe(l.x, p.x) - p.x) * Math.cos(y / RAIO) - 380), l.y - y) - raio(i)))
+    const n = Math.min(folga, 240) - Math.hypot(dx, dy) * 4.4; if (n > nota) { nota = n; melhor = p }
+  }
+  return melhor
 }
-/** Paralaxe: quanto o fundo anda quando a constelação anda 1. Perto de 0 é longe; acima de 1 passa na frente. */
-export const LONGE = .80
-/** e quanto cada camada aproxima: a de longe cresce mais devagar */
-export const expoente = (w: number) => 1 - (1 - w) * .75
 /** Vista de chegada. */
-export const CHEGADA = { x: -20, y: 60, z: 0.44 }
+export const CHEGADA = { x: 0, y: 0, z: .44 }

@@ -1,4 +1,4 @@
-import type { Vista } from './cena.ts'
+import type { Vista } from './camera.ts'
 
 /** Voo suave entre duas vistas (van Wijk e Nuij, 2003): afasta, anda e aproxima numa curva só. Devolve a duração em segundos e a vista em k de 0 a 1. */
 export function voar(de: Vista, para: Vista, tela: number): { dura: number; em(k: number): Vista } {
