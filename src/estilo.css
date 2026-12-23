@@ -72,7 +72,7 @@ h2:focus { outline: none; }
 #pular { right: clamp(1.1rem, 2.6vw, 2.2rem); bottom: 1.6rem; font-size: 1.1875rem; color: var(--anil); text-shadow: none; transition: color .8s linear, opacity .3s linear; }
 #pular.escuro { color: var(--guache); }
 #pular[hidden] { display: block !important; opacity: 0; pointer-events: none; visibility: hidden; }
-#dica { position: fixed; z-index: 4; left: 50%; bottom: 1.6rem; translate: -50% 0; font: italic 400 1.1875rem/1.2 var(--titulo); color: var(--guache); text-shadow: 0 0 8px #142958cc; width: max-content; max-width: calc(100vw - 2.4rem); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .5s linear; }
+#dica { position: fixed; z-index: 4; left: 50%; bottom: 1.6rem; translate: -50% 0; font: italic 400 1.1875rem/1.2 var(--titulo); color: var(--guache); text-shadow: 0 0 3px #101a58, 0 0 9px #101a58, 0 0 18px #101a58cc; width: max-content; max-width: calc(100vw - 2.4rem); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity .5s linear; }
 body[data-tela=ceu].ensina:not(.subindo) #dica { opacity: .95; transition: opacity .8s linear 1.4s; }
 body.subindo #topo, body.subindo #rever { opacity: 0; pointer-events: none; visibility: hidden; }
 body:not([data-tela=ceu]) #rever { opacity: 0; pointer-events: none; visibility: hidden; }

@@ -54,9 +54,11 @@ function porCargo({ nome }: Quadro) {
 function porNomes(q: Quadro) {
   if (rota.tela !== 'ceu' || q.subida <= .985) { if (nomesNaTela) for (const s of [...nomes.values(), ...nomesRegiao.map(([s]) => s)]) s.classList.remove('vista', 'viva'); nomesNaTela = false; return }
   const w = innerWidth, h = innerHeight, longe = q.zoom <= .68; nomesNaTela = true
+  // com a dica no pé da tela, nenhum nome desce até ela
+  const pe = h - (corpo.classList.contains('ensina') ? 106 : w < 760 ? 74 : 26)
   for (const p of PROJETOS) {
     const l = q.lugar(p.id), n = nomes.get(p.id)!, meio = larguras.get(p.id)! / 2 + 6, dentro = l.frente && l.x > -120 && l.x < w + 120 && l.base > -40 && l.base < h + 60
-    const vista = dentro && !longe && l.x > meio && l.x < w - meio && l.base > 56 && l.base < h - (w < 760 ? 74 : 26), viva = dentro && p.id === vivo
+    const vista = dentro && !longe && l.x > meio && l.x < w - meio && l.base > 56 && l.base < pe, viva = dentro && p.id === vivo
     n.classList.toggle('vista', vista); n.classList.toggle('viva', viva)
     if (vista || viva) n.style.transform = `translate(${l.x.toFixed(1)}px, ${(l.base + 4).toFixed(1)}px) translateX(-50%)`
     if (p.id === previaDe()) porPrevia(l)

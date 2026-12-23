@@ -11,7 +11,7 @@ export const EU: {
   formacao: 'Engenharia de Computação, Univesp, desde 2024',
   ingles: 'Avançado',
   cidade: 'Presidente Prudente, SP',
-  linkedin: 'https://www.linkedin.com/in/victor-menegate-6488393b8/',
+  linkedin: 'https://www.linkedin.com/in/victormenegate/',
   github: 'https://github.com/VictorMenegate',
 }
 
