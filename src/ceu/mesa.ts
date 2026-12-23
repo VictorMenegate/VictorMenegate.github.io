@@ -36,24 +36,26 @@ void main(){
   o = vec4(od/ESCALA, 0.);
 }`.replaceAll('ESCALA', ESC.toFixed(1))
 
-/** Por fim, o papel: a mesma folha parada na tela, com a tinta assentando nos vales e falhando nos picos. */
+/** Por fim, o papel: a tinta assenta nos vales e falha nos picos. O grão é preso ao universo; duas oitavas se revezam para ele nunca esticar nem sumir quando a vista aproxima. */
 const FS_FIM = `precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uAcc, uPapel; uniform vec2 uRes; uniform float uDpr, uGrao, uClarao;
+uniform sampler2D uAcc, uPapel; uniform vec2 uRes; uniform float uDpr, uGrao; uniform vec3 uGraoVista; // centro no mundo e aproximação em px de CSS
 void main(){
-  vec4 p = texture(uPapel, gl_FragCoord.xy/(1024.*uDpr));
-  vec4 pl = texture(uPapel, gl_FragCoord.xy/(1024.*uDpr*3.7)+.31);
+  float L = log2(uGraoVista.z), n = floor(L), f = L-n, e = exp2(n)/1024.;
+  vec2 q = (uGraoVista.xy + vec2(1.,-1.)*(gl_FragCoord.xy-.5*uRes)/(uDpr*uGraoVista.z))*e;
+  float k = smoothstep(0.,1.,f), junta = 1./sqrt(k*k+(1.-k)*(1.-k));
+  vec4 p = .5 + (mix(texture(uPapel, q), texture(uPapel, q*2.), k)-.5)*junta;
+  vec4 pf = .5 + (mix(texture(uPapel, q*2.3+.57), texture(uPapel, q*4.6+.57), k)-.5)*junta;
   vec2 g = p.ba*2.-1.;
-  vec4 pf = texture(uPapel, gl_FragCoord.xy/(1024.*uDpr*.43)+.57);
   vec4 reto = texture(uAcc, gl_FragCoord.xy/uRes), torto = texture(uAcc, (gl_FragCoord.xy + g*1.55*uDpr)/uRes);
   float guache = smoothstep(.1,.5,max(reto.a, torto.a));         // tinta de corpo fica por cima do dente do papel
   vec3 od = mix(torto.rgb, reto.rgb, guache)*ESCALA;
   float m = dot(od, vec3(.45,.35,.2));
-  float vale = (.5-p.r)*.95 + (.5-pf.r)*.62 + (.5-pl.r)*.30;
+  float vale = (.5-p.r)*.95 + (.5-pf.r)*.62;
   float peso = m/(m+.30)/(1.+m*.46);                         // o meio-tom granula mais que o ralo e que o cheio
   od *= max(vec3(.2), 1. + uGrao*vale*peso*vec3(1.1,.95,.70));
   float luz = (p.g-.5);
-  vec3 papel = vec3(.962,.948,.915)*(1. + luz*.15 + (pl.g-.5)*.05);
+  vec3 papel = vec3(.962,.948,.915)*(1. + luz*.15*uGrao);
   vec3 c = papel*exp(-od) + .0035*vec3(.8,.95,1.4);           // o escuro do digitalizado nunca é preto
   c = max(c, 0.);
   o = vec4(mix(c*12.92, 1.055*pow(c, vec3(1./2.4))-.055, step(.0031308, c)), 1.);
@@ -69,11 +71,11 @@ export class Mesa {
     this.acc = textura(gl, l, a, { interno: gl.RGB10_A2, tipo: gl.UNSIGNED_INT_2_10_10_10_REV }); this.l = l; this.a = a
   }
   comeca() { const { gl } = this; gl.bindFramebuffer(gl.FRAMEBUFFER, this.acc.fb); gl.viewport(0, 0, this.l, this.a); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT) }
-  termina(papel: Tex, dpr: number, grao: number) {
+  termina(papel: Tex, dpr: number, grao: number, vista: [number, number, number]) {
     const { gl, fim } = this
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.l, this.a); gl.disable(gl.BLEND); gl.useProgram(fim.p)
     liga(gl, fim, 'uAcc', 0, this.acc.t); liga(gl, fim, 'uPapel', 1, papel.t)
-    gl.uniform2f(fim.u('uRes'), this.l, this.a); gl.uniform1f(fim.u('uDpr'), dpr); gl.uniform1f(fim.u('uGrao'), grao); cheio(gl)
+    gl.uniform2f(fim.u('uRes'), this.l, this.a); gl.uniform1f(fim.u('uDpr'), dpr); gl.uniform1f(fim.u('uGrao'), grao); gl.uniform3f(fim.u('uGraoVista'), vista[0], vista[1], vista[2] / dpr); cheio(gl)
   }
 }
 

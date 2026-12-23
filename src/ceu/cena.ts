@@ -6,7 +6,7 @@ import { Espaco, FONTES_ESPACO } from './espaco.ts'
 import { assaRespingos, FONTES_GUACHE, FS_LINHA, FS_RESPINGO, FS_RISCO, VS_LINHA, VS_RESPINGO, VS_RISCO } from './guache.ts'
 import { assaNuvens, FONTES_VOO } from './nuvem.ts'
 import { FONTES_TRAVESSIA, Travessia } from './travessia.ts'
-import { LUGARES, MUNDO, QUADRO, type Lugar } from './mapa.ts'
+import { CHEGADA, expoente, LONGE, LUGARES, MUNDO, QUADRO, type Lugar } from './mapa.ts'
 import { FONTES_MESA, Mesa } from './mesa.ts'
 import { assaPapel, FONTES_PAPEL } from './papel.ts'
 import { COMUM, ESC, LE, TINTA } from './ruido.ts'
@@ -182,7 +182,7 @@ export class Cena {
     const perto = (x: number, y: number, raio: number) => this.pecas.some((p) => Math.hypot(x - p.l.x, y - p.l.y) < 330 * p.l.e && p.est.some((e) => Math.hypot(x - e[0], y - e[1]) < raio))
     const poe = (x: number, y: number, tam: number, tom: number) => {
       if (Math.abs(x) > W || Math.abs(y) > H || (tam > 3 && perto(x, y, 34 + tam * 3))) return       // nada graúdo que se confunda com as estrelas do traçado
-      const fundo = tam < 2 ? .92 : tam > 6 ? 1.04 : 1
+      const fundo = tam < 2 ? LONGE + .08 * r() : tam > 6 ? 1.16 + .10 * r() : .88 + .07 * r()
       d.push(x, y, tam * 1.9, fundo, Math.floor(r() * 10), r() * 6.283, tom, 4.9 + 2.1 * r())
     }
     const tom = () => { const h = r(); return h < .78 ? 0 : h < .86 ? 1 : h < .90 ? 2 : h < .97 ? 3 : 4 }
@@ -194,11 +194,16 @@ export class Cena {
   }
 
   tamanho(l: number, a: number, dpr: number) { this.l = l; this.a = a; this.dpr = dpr; this.mesa.tamanho(l, a); this.focoK = 0; for (const t of [this.foco, this.prox]) if (t) { this.gl.deleteTexture(t.t); this.gl.deleteFramebuffer(t.fb) } this.foco = this.prox = null; this.proxI = -1 }
+  /** ponteiro de -1 a 1, amaciado: o universo escorrega atrás das constelações */
+  par = { x: 0, y: 0 }
+  private parPx(): [number, number] { return [this.par.x * 150 * this.dpr, this.par.y * 95 * this.dpr] }
+  /** a vista do fundo, que fica mais longe: anda menos e cresce menos que a das constelações */
+  baseDe(v: Vista, ponteiro = true): Vista { const zc = CHEGADA.z * this.dpr, z = zc * Math.pow(v.z / zc, expoente(LONGE)), [px, py] = ponteiro ? this.parPx() : [0, 0], k = (LONGE - 1) / z; return { x: v.x * LONGE + px * k, y: v.y * LONGE + py * k, z } }
   ret(v: Vista, folga = 0): [number, number, number, number] { const w = this.l / v.z * (1 + folga), h = this.a / v.z * (1 + folga); return [v.x - w / 2, v.y - h / 2, w, h] }
 
   /** Foco: quando a vista para, o pedaço visível é repintado na resolução da tela, em fatias, e entra por cima da base. */
   focaJa(v: Vista) { const n = 8; this.comecaFoco(v); for (let i = 0; i < n; i++) this.fatiaFoco(n); this.focoK = 1 }
-  comecaFoco(v: Vista) { this.prox ??= textura(this.gl, Math.round(this.l * 1.16), Math.round(this.a * 1.16)); this.proxRet = this.ret(v, .16); this.proxI = 0 }
+  comecaFoco(v: Vista) { this.prox ??= textura(this.gl, Math.round(this.l * 1.16), Math.round(this.a * 1.16)); this.proxRet = this.ret(this.baseDe(v, false), .16); this.proxI = 0 }
   fatiaFoco(n: number): boolean {
     this.espaco.assa(this.prox!, this.proxRet, this.proxI++, n)
     if (this.proxI < n) return false
@@ -216,7 +221,7 @@ export class Cena {
     const alto = t === null ? 99 : altura(t), dentro = !!this.trav && alto < 12.3
     if (dentro) this.trav!.calcula(l, a, alto, this.giro(t!), this.parte, 76)
     mesa.comeca()
-    { const f = mesa.fundo, r = this.ret(v), dia = t !== null && frente < 1.9 && !!this.manha; gl.useProgram(f.p)
+    { const f = mesa.fundo, b = this.baseDe(v), r = this.ret(b), dia = t !== null && frente < 1.9 && !!this.manha; gl.useProgram(f.p)
       liga(gl, f, 'uBase', 0, this.espaco.base.t); liga(gl, f, 'uFoco', 1, (this.foco ?? this.ruido).t); liga(gl, f, 'uRuido', 2, this.ruido.t); liga(gl, f, 'uManha', 3, (this.manha ?? this.ruido).t)
       gl.uniform4f(f.u('uVista'), ...r); gl.uniform4f(f.u('uMundo'), -MUNDO.l / 2, -MUNDO.a / 2, MUNDO.l, MUNDO.a); gl.uniform4f(f.u('uRetFoco'), ...this.focoRet); gl.uniform1f(f.u('uTemFoco'), this.foco ? this.focoK : 0)
       gl.uniform1f(f.u('uUsaManha'), dia ? 1 : 0); gl.uniform1f(f.u('uAsp'), l / a); gl.uniform1f(f.u('uPerto'), Math.min(1, 1.75 * a / l) * (1 - .52 * mais(.8, 6.4, t ?? 0))); gl.uniform1f(f.u('uGiro'), this.giro(t ?? 9) * 3); gl.uniform1f(f.u('uFrente'), frente)
@@ -225,7 +230,8 @@ export class Cena {
     if (t === null || t > 4.8) this.astros(v, t)
     this.agua(); if (t !== null) this.voo(t, alto, dentro)
     gl.disable(gl.BLEND)
-    mesa.termina(this.papel, this.dpr, 1)
+    // o grão é do universo, não do vidro: anda e cresce com o fundo e, na subida, vem de encontro à câmera
+    const g = this.baseDe(v); mesa.termina(this.papel, this.dpr, .55, [g.x, g.y, g.z * Math.exp((Math.min(alto, 13) - 13) * .25)])
   }
 
   private astros(v: Vista, t: number | null) {
@@ -237,7 +243,7 @@ export class Cena {
       this.pecas.forEach((c, i) => { const r = this.quadroDe(v, c); const nasce = t === null ? 1 : suave(6.6, 8.6, t); if (nasce <= 0 || this.fora(r)) return
         liga(gl, p, 'uT', 0, c.mancha.t); gl.uniform4f(p.u('uRet'), ...r); gl.uniform3f(p.u('uCor'), ...c.cor); gl.uniform3f(p.u('uCor2'), ...c.cor2); gl.uniform1f(p.u('uSem'), i * .173); gl.uniform1f(p.u('uEsp'), .30 + .70 * c.esp * c.forca); gl.uniform1f(p.u('uForca'), nasce); gl.uniform1f(p.u('uAceso'), c.forca); gl.uniform2f(p.u('uCentro'), c.cx, c.cy); quadro(gl) }) }
     this.corpo()
-    const gotas = (vao: WebGLVertexArrayObject, n: number, ganho: number, min: number, max = 1e4) => { const p = this.respingo; gl.useProgram(p.p); liga(gl, p, 'uAtlas', 0, this.atlas.t); gl.uniform4f(p.u('uCam'), v.x, v.y, v.z, ganho); gl.uniform2f(p.u('uTela'), l, a); gl.uniform1f(p.u('uHora'), hora); gl.uniform1f(p.u('uMinPx'), min * dpr); gl.uniform1f(p.u('uMaxPx'), max * dpr); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n) }
+    const gotas = (vao: WebGLVertexArrayObject, n: number, ganho: number, min: number, max = 1e4) => { const p = this.respingo; gl.useProgram(p.p); liga(gl, p, 'uAtlas', 0, this.atlas.t); gl.uniform4f(p.u('uCam'), v.x, v.y, v.z, ganho); gl.uniform2f(p.u('uTela'), l, a); gl.uniform1f(p.u('uHora'), hora); gl.uniform1f(p.u('uMinPx'), min * dpr); gl.uniform1f(p.u('uMaxPx'), max * dpr); gl.uniform3f(p.u('uPar'), ...this.parPx(), CHEGADA.z * dpr); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n) }
     gotas(this.vaoR, this.qtdR, 1.15, 1.35, 7)
     if (this.cadente && t === null) { const c = this.cadente, p = this.risco, u = c.k, cab = u * (2 - u), C = Math.min(l, a * 1.6), X = c.x * l + c.dx * C * cab, Y = c.y * a + c.dy * C * cab, D = Math.hypot(c.dx, c.dy), comp = C * D * .62 * Math.sin(Math.PI * Math.min(1, .12 + u * .88)) + 1
       gl.useProgram(p.p); gl.uniform2f(p.u('uTela'), l, a); gl.uniform4f(p.u('uRisco'), X, Y, c.dx / D, c.dy / D); gl.uniform2f(p.u('uTam'), comp, 2.1 * dpr); gl.uniform1f(p.u('uForca'), suave(0, .15, u) * (1 - suave(.72, 1, u))); quadro(gl) }

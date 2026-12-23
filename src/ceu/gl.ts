@@ -2,7 +2,9 @@ export type GL = WebGL2RenderingContext
 export type Prog = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }
 export type Tex = { t: WebGLTexture; l: number; a: number; fb: WebGLFramebuffer | null }
 
-const prontos = new Map<string, WebGLProgram>()
+let prontos = new Map<string, WebGLProgram>()
+/** céu novo, placa nova: o que ficou por compilar era da outra */
+export const esquece = () => { prontos = new Map() }
 /** manda compilar sem esperar: o driver trabalha em paralelo e ninguém trava a página */
 export function adianta(gl: GL, vs: string, fs: string) {
   const p = gl.createProgram()!
@@ -58,9 +60,10 @@ export const VS_CHEIO = `precision highp float;
 out vec2 vUv;
 void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUv = p; gl_Position = vec4(p*2.-1.,0.,1.); }`
 
-let vazio: WebGLVertexArrayObject | null = null
-export function cheio(gl: GL) { vazio ??= gl.createVertexArray(); gl.bindVertexArray(vazio); gl.drawArrays(gl.TRIANGLES, 0, 3) }
-export function quadro(gl: GL, n = 1) { vazio ??= gl.createVertexArray(); gl.bindVertexArray(vazio); if (n > 1) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); else gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+const vazios = new WeakMap<GL, WebGLVertexArrayObject | null>()
+const vazio = (gl: GL) => { if (!vazios.has(gl)) vazios.set(gl, gl.createVertexArray()); return vazios.get(gl)! }
+export function cheio(gl: GL) { gl.bindVertexArray(vazio(gl)); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+export function quadro(gl: GL, n = 1) { gl.bindVertexArray(vazio(gl)); if (n > 1) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); else gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
 
 /** absorbância (densidade óptica em luz linear) de um pigmento, a partir da cor que ele deixa no papel em densidade 1 */
 export function absorve(hex: string): [number, number, number] {

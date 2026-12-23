@@ -25,5 +25,9 @@ export const LUGARES: Record<string, Lugar> = {
 export const NEBULOSAS: Record<Regiao['id'], { x: number; y: number }> = {
   proprios: { x: 0, y: -40 }, produto: { x: -1640, y: -760 }, marketing: { x: 1680, y: -780 }, pedidos: { x: -1980, y: 760 }, dinheiro: { x: 2090, y: 560 }, equipe: { x: 120, y: 1260 },
 }
+/** Paralaxe: quanto o fundo anda quando a constelação anda 1. Perto de 0 é longe; acima de 1 passa na frente. */
+export const LONGE = .80
+/** e quanto cada camada aproxima: a de longe cresce mais devagar */
+export const expoente = (w: number) => 1 - (1 - w) * .75
 /** Vista de chegada. */
 export const CHEGADA = { x: -20, y: 60, z: 0.44 }

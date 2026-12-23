@@ -2,6 +2,7 @@ import type { Vista } from './cena.ts'
 
 /** Voo suave entre duas vistas (van Wijk e Nuij, 2003): afasta, anda e aproxima numa curva só. Devolve a duração em segundos e a vista em k de 0 a 1. */
 export function voar(de: Vista, para: Vista, tela: number): { dura: number; em(k: number): Vista } {
+  de = { ...de }; para = { ...para } // a vista de partida anda junto com o voo; a conta precisa da original
   const ro = 1.25, w0 = tela / de.z, w1 = tela / para.z, dx = para.x - de.x, dy = para.y - de.y, u1 = Math.hypot(dx, dy)
   if (u1 < 1e-3 * w0) {
     const S = Math.abs(Math.log(w1 / w0)) / ro

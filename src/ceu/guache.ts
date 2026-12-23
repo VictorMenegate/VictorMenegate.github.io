@@ -35,6 +35,7 @@ layout(location=1) in vec4 aMod;  // célula, ângulo, tom, hora da chegada
 uniform vec4 uCam;   // x, y, zoom, ganho de tamanho
 uniform vec2 uTela;  // px
 uniform float uHora, uMinPx, uMaxPx;
+uniform vec3 uPar;   // ponteiro em px, aproximação de referência
 out vec2 vP; out vec2 vCel; out float vTom, vForca;
 void main(){
   vec2 q = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1.;
@@ -44,7 +45,8 @@ void main(){
   float tam = clamp(aPos.z*uCam.z*uCam.w, uMinPx, uMaxPx)*bate;
   float c = cos(aMod.y), s = sin(aMod.y);
   vec2 r = mat2(c,s,-s,c)*q;
-  vec2 lugar = (aPos.xy-uCam.xy*aPos.w)*uCam.z;
+  float w = aPos.w, zc = uPar.z*pow(uCam.z/uPar.z, 1.-(1.-w)*.75);
+  vec2 lugar = (aPos.xy-uCam.xy*w)*zc - uPar.xy*(w-1.);
   if (h < 1.) { vec2 d = normalize(lugar+vec2(.01)); r = d*q.x*(1.+4.*voo) + vec2(-d.y,d.x)*q.y*.6; }
   vec2 px = lugar*(1.-.86*voo) + r*tam*(1.-.6*voo);
   vP = q*.5+.5; float id = aMod.x; vCel = vec2(mod(id,4.), floor(id/4.));

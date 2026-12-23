@@ -3,17 +3,24 @@ import type { Area, Motor, Ouvintes } from '../motor.ts'
 import { Cena, compila, DURACAO, type Vista } from './cena.ts'
 import { CHEGADA, QUADRO } from './mapa.ts'
 import { ligaNavegacao } from './navegacao.ts'
-import { semPlaca } from './gl.ts'
+import { esquece, semPlaca } from './gl.ts'
 
 const LETRA = 'Fondamento'
+
+/** a placa de vídeo caiu enquanto o céu era montado */
+export class CeuCaiu extends Error {}
 
 /** Sobe a pintura inteira. `voar`: já prepara a entrada; `quieto`: monta de uma vez, sem ceder quadros (fotos e testes). */
 export async function criarCeu(tela: HTMLCanvasElement, ouv: Ouvintes, op: { voar: boolean; quieto: boolean }): Promise<Motor> {
   const gl = tela.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' })
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('sem WebGL2 com textura de ponto flutuante')
+  // a placa pode cair a qualquer hora, até no meio da montagem: quem chamou tenta de novo
+  let morto = false, montado = false
+  tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (morto) return; morto = true; if (montado) ouv.perdido() })
   // sem placa de vídeo não há subida nem repintura: o universo vem pronto e o céu só se mexe quando mandam
   const leve = semPlaca(gl), pronta = leve ? await fetch('universo.webp').then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })) : undefined
   if (leve) op = { ...op, voar: false }
+  esquece()
   await compila(gl, op.voar, leve)
   const cena = new Cena(gl, pronta), vista: Vista = { ...CHEGADA }
   const folego = () => new Promise<void>((ok) => { if (op.quieto) ok(); else requestAnimationFrame(() => ok()) })
@@ -26,10 +33,10 @@ export async function criarCeu(tela: HTMLCanvasElement, ouv: Ouvintes, op: { voa
   const preparaVoo = async () => { if (leve) return; if (!cena.manha) await cena.assaVoo(folego); if (!cena.nome) { await document.fonts.load(`400 40px "${LETRA}"`); cena.assaNome(innerWidth < innerHeight, LETRA) } }
   if (op.voar) await preparaVoo()
 
-  let t: number | null = null, t0 = 0, foco = false, quieto = 0, antes = 0, sujo = true, ligado = true, travado = false, chegando = 0, ped = 0, media = 12, conta = 0, morto = false, segue = false
+  let t: number | null = null, t0 = 0, foco = false, quieto = 0, antes = 0, sujo = true, ligado = true, travado = false, chegando = 0, ped = 0, media = 12, conta = 0, segue = false
   let antesDaFicha: Vista | null = null
   const pede = () => { if (ligado && !morto && !travado) ped ||= requestAnimationFrame(quadro) }
-  const nav = ligaNavegacao(tela.parentElement!, tela, cena, vista, { acorda() { sujo = true; pede() }, livre: () => t === null && !travado, passar: ouv.passar, tocar: ouv.tocar })
+  const nav = ligaNavegacao(tela.parentElement!, tela, cena, vista, { acorda() { sujo = true; pede() }, livre: () => t === null && !travado && !morto, passar: ouv.passar, tocar: ouv.tocar })
   const px = () => vista.z / cena.dpr
   const avisa = () => ouv.quadro({
     subida: t === null ? 1 : t / DURACAO, zoom: px(),
@@ -70,8 +77,7 @@ export async function criarCeu(tela: HTMLCanvasElement, ouv: Ouvintes, op: { voa
   const agenda = (ms: number) => { clearTimeout(proxima); if (!op.quieto && !leve && !morto && !matchMedia('(prefers-reduced-motion: reduce)').matches) proxima = window.setTimeout(() => { if (ligado && t === null && !document.hidden) cai(); agenda(6000 + Math.random() * 8000) }, ms) }
   agenda(DURACAO * 1000 + 2500)
   const jaPronto = () => { if (!leve) cena.focaJa(vista); foco = true; pinta(); gl.finish(); requestAnimationFrame(() => ouv.parado()) }
-  addEventListener('resize', () => { const z = cena.dpr; if (mede()) { vista.z *= cena.dpr / z; nav.reescala(cena.dpr / z); if (t !== null && cena.nome) cena.assaNome(innerWidth < innerHeight, LETRA) } foco = false; sujo = true; pede() })
-  tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); morto = true; ouv.perdido() })
+  addEventListener('resize', () => { if (morto) return; const z = cena.dpr; if (mede()) { vista.z *= cena.dpr / z; nav.reescala(cena.dpr / z); if (t !== null && cena.nome) cena.assaNome(innerWidth < innerHeight, LETRA) } if (t === null) nav.ajusta(); foco = false; sujo = true; pede() })
 
   const enquadra = (id: string, area: Area): Vista => {
     const p = cena.pecas.find((c) => c.f.id === id)!, xs = p.est.map((e) => e[0]), ys = p.est.map((e) => e[1]), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
@@ -79,6 +85,8 @@ export async function criarCeu(tela: HTMLCanvasElement, ouv: Ouvintes, op: { voa
     return { x: (x0 + x1) / 2 - ((area.x + area.w / 2) - innerWidth / 2) * cena.dpr / z, y: (y0 + y1) / 2 - ((area.y + area.h / 2) - innerHeight / 2) * cena.dpr / z, z }
   }
 
+  if (morto || gl.isContextLost()) { morto = true; throw new CeuCaiu() }
+  montado = true
   return {
     duracao: DURACAO, leve,
     async subir() { if (leve) { ouv.chegou(); sujo = true; pede(); return } await preparaVoo(); Object.assign(vista, casa()); nav.zera(); antesDaFicha = null; t = 0; t0 = 0; chegando = 0; foco = false; cena.focoK = 0; cena.proxI = -1; sujo = true; pede() },

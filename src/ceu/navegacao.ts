@@ -47,6 +47,10 @@ export function ligaNavegacao(palco: HTMLElement, tela: HTMLCanvasElement, cena:
     return melhor
   }
 
+  // paralaxe do ponteiro: só com mouse, e não para quem pediu menos movimento
+  let parX = 0, parY = 0
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !livre()) return; parX = e.clientX / innerWidth * 2 - 1; parY = e.clientY / innerHeight * 2 - 1; acorda() }, { passive: true })
+
   tela.addEventListener('pointerdown', (e) => {
     if (!livre() || e.button > 0) return
     tela.setPointerCapture(e.pointerId); const s = px(e); dedos.set(e.pointerId, s); dx0 = s.x; dy0 = s.y; andou = false; vx = vy = 0; voo = null; zAlvo = v.z; ultimo = performance.now()
@@ -82,6 +86,8 @@ export function ligaNavegacao(palco: HTMLElement, tela: HTMLCanvasElement, cena:
     voarPara(para: Vista, ja: boolean) { vx = vy = 0; if (ja) { Object.assign(v, para); zAlvo = v.z; voo = null } else { voo = voar(v, para, cena.a); vk = 0; zAlvo = para.z } acorda() },
     empurra(dx: number, dy: number) { voo = null; vx -= dx * cena.dpr * 3.1; vy -= dy * cena.dpr * 3.1; acorda() },
     aproxima: (f: number) => { aproxima(f, cena.l / 2, cena.a / 2, false); acorda() },
+    /** a janela mudou de tamanho: a vista não pode passar da beira da pintura */
+    ajusta() { if (voo) return; v.z = zAlvo = Math.max(zMin(), v.z); limita() },
     reescala(k: number) { zAlvo *= k; vx *= k; vy *= k; if (voo) { v.z = zAlvo; voo = null } },
     zera() { zAlvo = v.z; voo = null; vx = vy = 0; acende(null); cena.pingos = [] },
     /** avança um quadro; devolve se a vista ainda se mexe */
@@ -93,6 +99,8 @@ export function ligaNavegacao(palco: HTMLElement, tela: HTMLCanvasElement, cena:
         if (Math.abs(zAlvo / v.z - 1) > .0008 && !dedos.size) { aplica(v.z * Math.pow(zAlvo / v.z, 1 - Math.exp(-dt * 11))); m = true }
       }
       let tinta = false
+      const p = cena.par, k = 1 - Math.exp(-dt * 4.5), fx = parX - p.x, fy = parY - p.y
+      if (Math.abs(fx) + Math.abs(fy) > .004) { p.x += fx * k; p.y += fy * k; tinta = true }
       for (const p of cena.pecas) {
         if (p.alvo > 0 && (p.esp < 1 || p.forca < 1)) { p.esp = Math.min(1, p.esp + dt / .95 * (1.25 - .7 * p.esp)); p.forca = Math.min(1, p.forca + dt * 6); tinta = true }
         else if (p.alvo === 0 && p.forca > 0) { p.forca = Math.max(0, p.forca - dt / .7); if (p.forca === 0) p.esp = 0; tinta = true }

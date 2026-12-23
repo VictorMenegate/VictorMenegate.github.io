@@ -125,11 +125,11 @@ void main(){
   // galáxias distantes
   galaxia(od, p, vec2(-90.,-720.), 205., .5, .46, ULTRAMAR*.9+VIOLETA*.5);
   galaxia(od, p, vec2(1250.,1010.), 150., -.7, .38, CERULEO*.9+ULTRAMAR*.3);
-  galaxia(od, p, vec2(-2860.,-330.), 170., 1.1, .62, QUINACRIDONA*.6+VIOLETA*.4);
-  galaxia(od, p, vec2(2960.,1500.), 190., .2, .34, OCRE*.5+CORAL*.3);
+  galaxia(od, p, vec2(-2420.,-330.), 170., 1.1, .62, QUINACRIDONA*.6+VIOLETA*.4);
+  galaxia(od, p, vec2(2420.,1420.), 190., .2, .34, OCRE*.5+CORAL*.3);
 
-  planeta(od, p, vec2(1130.,-1010.), 96., -.42, 1., OCRE*.60+QUINACRIDONA*.10, TERRA*.50+QUINACRIDONA*.12, 4.);
-  planeta(od, p, vec2(-2960.,-1500.), 84., .5, 0., CERULEO*1., COBALTO*.9, 31.);
+  planeta(od, p, vec2(950.,-1080.), 96., -.42, 1., OCRE*.60+QUINACRIDONA*.10, TERRA*.50+QUINACRIDONA*.12, 4.);
+  planeta(od, p, vec2(-2380.,-1500.), 84., .5, 0., CERULEO*1., COBALTO*.9, 31.);
 
   // pigmento que flocula, e o vaivém do pincel chato
   od *= 1.+.10*gn(p/19.)+.05*gn(p/7.5)+.07*gn(vec2(p.x*.7+p.y*.7,p.y*.7-p.x*.7)/vec2(520.,38.));

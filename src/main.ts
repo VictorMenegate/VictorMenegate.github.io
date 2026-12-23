@@ -6,7 +6,7 @@ import './estilo.css'
 import { abrirExemplo, fecharExemplo } from './exemplo.ts'
 import { pintarFicha } from './ficha.ts'
 import type { Area, Motor, Quadro } from './motor.ts'
-import { criarCeu } from './ceu/ceu.ts'
+import { CeuCaiu, criarCeu } from './ceu/ceu.ts'
 import { PROJETOS, REGIOES, projeto } from './projetos.ts'
 import { escreverRota, lerRota, rotaDaBusca, type Rota } from './rota.ts'
 import { pincelada, rasgo } from './tinta.ts'
@@ -14,7 +14,8 @@ import { pincelada, rasgo } from './tinta.ts'
 declare global { interface Window { __pronto?: boolean; __duracao?: number } }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
-const corpo = document.body, canvas = $<HTMLCanvasElement>('#ceu')
+const corpo = document.body
+let canvas = $<HTMLCanvasElement>('#ceu')
 const busca = new URLSearchParams(location.search)
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches
 const estreito = () => innerWidth <= 760
@@ -90,6 +91,23 @@ function areaDaFicha(): Area {
   return { x: 0, y: 70, w: innerWidth - f, h: innerHeight - 130 }
 }
 
+/** leva o céu até onde a tela está */
+function acertarCeu(imediato: boolean) {
+  const fundo = rota.tela === 'exemplo' ? origem : rota
+  if (fundo.tela === 'ficha') motor?.ir(fundo.id, areaDaFicha(), imediato || parado); else motor?.soltar()
+  motor?.ligar(rota.tela !== 'exemplo' && rota.tela !== 'indice' && !document.hidden)
+}
+
+/** A placa de vídeo caiu (driver reiniciado, volta do descanso): monta o céu de novo numa tela limpa, sem mexer no resto da página. */
+let quedas = 0
+function remontar() {
+  motor = null
+  if (++quedas > 3) { semCeu(); return }
+  const nova = canvas.cloneNode() as HTMLCanvasElement
+  nova.style.background = '#131f63'; canvas.replaceWith(nova); canvas = nova
+  setTimeout(comecar, 350 * quedas)
+}
+
 function aplicar(nova: Rota, imediato = false) {
   const antes = rota
   rota = nova
@@ -99,11 +117,10 @@ function aplicar(nova: Rota, imediato = false) {
   corpo.dataset.origem = fundo.tela
   if (fundo.tela === 'ficha') {
     pintarFicha(fundo.id)
-    motor?.ir(fundo.id, areaDaFicha(), imediato || parado)
-  } else motor?.soltar()
+  }
+  acertarCeu(imediato)
   if (nova.tela === 'exemplo') abrirExemplo(nova.id, () => { if (rota.tela === 'exemplo') window.__pronto = true })
   else fecharExemplo()
-  motor?.ligar(nova.tela !== 'exemplo' && nova.tela !== 'indice' && !document.hidden)
   for (const [s, ligado] of [['#ficha', nova.tela === 'ficha'], ['#sobre', nova.tela === 'sobre'], ['#indice', nova.tela === 'indice' || corpo.classList.contains('sem-ceu') && nova.tela === 'ceu'], ['#exemplo', nova.tela === 'exemplo'], ['#palco', nova.tela === 'ceu'], ['#topo', nova.tela === 'ceu' || nova.tela === 'ficha']] as const) $(s).inert = !ligado
   document.title = nova.tela === 'ficha' || nova.tela === 'exemplo' ? `${projeto(nova.id)!.nome}, Victor Menegate` : 'Victor Menegate'
   if (imediato) return
@@ -145,10 +162,11 @@ for (const [id, n] of nomes) {
 pular.addEventListener('click', () => motor?.chegar(true))
 $('#rever').addEventListener('click', () => { corpo.classList.add('subindo'); pular.hidden = false; motor?.subir() })
 
+let montou = false
 async function comecar() {
-  const t = busca.get('t'), direto = rotaDaBusca(location.search)
+  const t = busca.get('t'), direto = rotaDaBusca(location.search), denovo = montou
   const inicial = direto ?? lerRota(location.hash)
-  const semSubida = t === null && (busca.has('ceu') || busca.has('sobre') || inicial.tela !== 'ceu' || parado || !!memoria.ler())
+  const semSubida = denovo || t === null && (busca.has('ceu') || busca.has('sobre') || inicial.tela !== 'ceu' || parado || !!memoria.ler())
   try {
     motor = await criarCeu(canvas, {
       quadro(q) { porNomes(q); pular.classList.toggle('escuro', q.subida > 0.45) },
@@ -156,10 +174,11 @@ async function comecar() {
       tocar(id) { if (id && rota.tela === 'ceu') ir({ tela: 'ficha', id }); else if (!id && rota.tela === 'ficha') fechar() },
       chegou() { corpo.classList.remove('subindo'); pular.hidden = true; memoria.gravar() },
       parado() { if (rota.tela !== 'exemplo') window.__pronto = true },
-      perdido: semCeu,
+      perdido: remontar,
     }, { voar: !semSubida, quieto: t !== null || busca.has('ceu') || busca.has('sobre') || !!direto })
-  } catch (e) { console.warn('Sem WebGL2, fica o índice.', e); semCeu(); aplicar(inicial, true); return }
-  window.__duracao = motor.duracao
+  } catch (e) { if (e instanceof CeuCaiu) { remontar(); return } console.warn('Sem WebGL2, fica o índice.', e); semCeu(); aplicar(inicial, true); return }
+  window.__duracao = motor.duracao; montou = true
+  if (denovo) { corpo.classList.remove('subindo'); pular.hidden = true; motor.chegar(false); acertarCeu(true); return }
   if (motor.leve) $('#rever').hidden = true
   if (t !== null) { corpo.classList.add('subindo'); aplicar({ tela: 'ceu' }, true); motor.congelar(Number(t)); return }
   if (semSubida) motor.chegar(false)
