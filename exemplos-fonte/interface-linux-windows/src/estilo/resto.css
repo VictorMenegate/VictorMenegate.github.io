@@ -1,0 +1,104 @@
+/* Barra de tarefas do Windows comum -------------------------------------------------------------- */
+#tb { position: fixed; inset: auto 0 0; height: 48px; z-index: 20; display: flex; align-items: center; justify-content: center; background: #e9eff4; box-shadow: 0 -1px 0 rgb(0 0 0 / .12); color: #1b1b1b; font: 12px/1.35 var(--win); color-scheme: light; transition: transform .42s var(--entra), visibility 0s }
+.ligada #tb { transform: translateY(calc(100% + 2px)); visibility: hidden; transition: transform .3s cubic-bezier(.3, 0, .8, .15), visibility 0s .3s }
+.tb-centro { display: flex; gap: 4px }
+.tb-b { position: relative; width: 42px; height: 42px; border-radius: 6px; display: grid; place-items: center; transition: background-color .12s }
+.tb-b:hover { background: rgb(255 255 255 / .7) }
+.tb-b.sim { background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .05) }
+.tb-b:active .ic { transform: scale(.88) }
+.tb-b .ic { transition: transform .15s }
+.tb-b::after { content: ''; position: absolute; bottom: 2px; left: calc(50% - 8px); width: 16px; height: 3px; border-radius: 9px; background: #8a939b; opacity: 0; transform: scaleX(.38); transition: transform .2s var(--efeito) }
+.tb-b.aberto::after { opacity: 1 }
+.tb-b.sim::after { background: #0067c0; transform: none }
+.tb-inicio { color: #0f6cbd }
+.tb-fim { position: absolute; right: 12px; display: flex; align-items: center; gap: 8px }
+.tb-sis { display: flex; gap: 8px; padding: 9px 9px; border-radius: 6px }
+.tb-sis:hover { background: rgb(255 255 255 / .7) }
+.tb-sis .simb:last-child { rotate: 90deg }
+.tb-rel { display: grid; text-align: right }
+
+#menu-iniciar { position: fixed; left: 50%; bottom: 60px; transform: translate(-50%, 0); width: 460px; max-width: calc(100vw - 20px); padding: 24px; border-radius: 10px; background: #eef3f7; color: #1b1b1b; box-shadow: 0 16px 50px rgb(0 0 0 / .35), 0 0 0 1px rgb(0 0 0 / .1); font: 13px var(--win); z-index: 19; color-scheme: light }
+#menu-iniciar h3 { font-size: 14px; font-weight: 600 }
+.mi-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 14px 0 18px }
+.mi-grade button { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 12px 4px; border-radius: 6px; font-size: 12px; line-height: 1.25 }
+.mi-grade button:hover { background: #fff }
+.mi-ligar { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 40px; border-radius: 6px; background: #0f6cbd; color: #fff; font-weight: 600 }
+.mi-ligar:hover { background: #1a7acb }
+
+#ligar { position: fixed; right: 14px; bottom: 60px; z-index: 18; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px 0 17px; border-radius: 99px; background: var(--fundo); color: var(--texto); font-size: 15px; font-weight: 550; box-shadow: 0 8px 28px rgb(0 0 0 / .42), inset 0 0 0 1px rgb(150 205 248 / .28); overflow: hidden; transition: transform .3s var(--entra), opacity .2s; white-space: nowrap }
+#ligar .simb { color: var(--primaria) }
+#ligar:hover { background: #1c2329 }
+#ligar i { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--primaria); transform: scaleX(0); transform-origin: 0 0 }
+#ligar.contando i { animation: contar var(--espera, 1500ms) linear forwards }
+@keyframes contar { to { transform: none } }
+.ligada #ligar { opacity: 0; pointer-events: none; transform: translateY(30px); visibility: hidden; transition: transform .25s, opacity .2s, visibility 0s .25s }
+
+/* Fileira de teclas ------------------------------------------------------------------------------ */
+#teclas { position: fixed; inset: auto 0 0; height: 40px; z-index: 26; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 24px; font-size: 13px; color: #dbe8f3; opacity: 0; transform: translateY(100%); visibility: hidden; transition: transform .25s, opacity .2s, visibility 0s .25s; text-shadow: 0 1px 4px rgb(0 20 40 / .7) }
+.ligada #teclas { opacity: 1; transform: none; visibility: visible; transition: transform .5s var(--entra) .45s, opacity .3s .45s }
+.ligada.tela-cheia #teclas { opacity: 0; transform: translateY(100%); visibility: hidden }
+.k-meio { display: flex; gap: 6px }
+.k { display: flex; gap: 3px; height: 28px; align-items: center; padding: 0 5px; border-radius: 9px; background: rgb(8 18 28 / .42); transition: background-color .15s, transform .1s }
+.k:hover { background: rgb(8 18 28 / .7) }
+.k:active { transform: translateY(1px) }
+.k kbd, .k-dica kbd, #folha kbd { font: 500 12px/1 var(--ui); padding: 3px 7px 4px; border-radius: 6px; background: #dbe6f0; color: #1d2b38; box-shadow: 0 1.5px 0 #8fa3b4; text-shadow: none; min-width: 20px; text-align: center }
+.k-dica { white-space: nowrap; overflow: hidden; line-height: 30px; opacity: .85 }
+.k-dica kbd { display: inline-block; margin: 0 2px }
+.k-voltar { justify-self: end; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 9px; border-radius: 9px; background: rgb(8 18 28 / .42); text-shadow: none; white-space: nowrap; transition: background-color .15s }
+.k-voltar:hover { background: rgb(8 18 28 / .7) }
+@media (max-width: 1120px) { .k-dica { display: none } #teclas { grid-template-columns: auto 1fr } }
+@media (max-width: 860px) { .k-largo { display: none } }
+
+#folha { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 50; width: 660px; max-width: calc(100vw - 20px); max-height: calc(100vh - 80px); overflow: auto; padding: 22px 26px 26px; border-radius: 24px; background: #171d22; box-shadow: 0 18px 60px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(150 165 180 / .14) }
+#folha header { display: grid; grid-template-columns: 1fr auto; align-items: center }
+#folha h2 { font-size: 20px; font-weight: 550 }
+#folha header p { grid-row: 2; color: var(--fraco); font-size: 14px }
+#folha header .bs { width: 36px; height: 36px }
+#folha dl { columns: 2; column-gap: 34px; margin-top: 16px }
+#folha dl div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 36px; break-inside: avoid }
+#folha dt { white-space: nowrap }
+#folha dt kbd { display: inline-block; margin-right: 4px }
+#folha dd { color: var(--texto2); font-size: 14px; text-align: right }
+
+/* Sessão ----------------------------------------------------------------------------------------- */
+#sessao { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgb(16 20 23 / .95); overflow: auto }
+.s-caixa { display: grid; justify-items: center; gap: 15px; padding: 20px }
+.s-caixa h2 { font-size: 22px; font-weight: 550; line-height: 1 }
+.s-caixa > p:not(.s-legenda) { font-size: 16px; text-align: center; margin-top: -10px }
+.s-caixa > p span { display: block }
+.s-caixa > p .s-toque { display: none }
+.s-grade { display: grid; grid-template-columns: repeat(4, 120px); gap: 15px }
+.s-b { width: 120px; height: 120px; border-radius: 30px; background: var(--secundaria-c); color: var(--sobre-secundaria-c); display: grid; place-items: center; transition: border-radius .35s var(--rapida), background-color .2s; outline: 0 !important }
+.s-b.sim { border-radius: 60px; background: var(--primaria); color: var(--sobre-primaria) }
+.s-legenda { padding: 9px 15px; border-radius: 17px; background: var(--inv); color: var(--sobre-inv) }
+/* Celular deitado: os oito botões cabem sem rolar. */
+@media (max-height: 470px) {
+  .s-caixa { gap: 11px; padding: 10px }
+  .s-caixa > p:not(.s-legenda) { font-size: 14px; margin-top: -6px }
+  .s-grade { grid-template-columns: repeat(4, 82px); gap: 10px }
+  .s-b { width: 82px; height: 82px; border-radius: 22px }
+  .s-b .simb { font-size: 32px !important }
+  .s-legenda { padding: 6px 14px }
+}
+
+.cobre { position: fixed; inset: 0; z-index: 120; display: grid; place-content: center; justify-items: center; text-align: center; outline: 0 !important; cursor: pointer }
+.trava { background: #0d2f54 url('../imagens/papel-desfocado.webp') center / cover; align-content: start; padding-top: 16vh }
+.trava strong { font: 400 clamp(72px, 13vmin, 150px)/1 'Relogio', var(--ui); color: #d8edff }
+.trava > span { font-size: 19px; margin-top: 10px }
+.trava p { position: absolute; bottom: 7vh; left: 0; right: 0; display: flex; gap: 8px; align-items: center; justify-content: center }
+.breu { background: #000; color: #8b9198; gap: 18px }
+.giro { width: 34px; height: 34px; border-radius: 99px; border: 3px solid #2a3036; border-top-color: var(--primaria); animation: girar .9s linear infinite }
+@keyframes girar { to { transform: rotate(1turn) } }
+.firmware { background: #0a1a86; color: #e5e9ff; font: 15px/1.6 var(--mono); text-align: left }
+.firmware div { display: grid; min-width: 280px }
+.firmware b { font-weight: 400; background: #e5e9ff; color: #0a1a86; padding: 0 8px; margin-bottom: 12px }
+.firmware span { white-space: pre-wrap }
+
+/* Recorte e conta-gotas -------------------------------------------------------------------------- */
+.mira { position: fixed; inset: 0; z-index: 110; cursor: crosshair; touch-action: none; overflow: hidden }
+.mira.recorte { background: rgb(0 0 0 / .28) }
+.mira-caixa { position: absolute; border: 2px solid var(--primaria); border-radius: 6px; background: rgb(150 205 248 / .16) }
+.mira-caixa span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 4px 9px; border-radius: 8px; background: var(--inv); color: var(--sobre-inv); font-size: 13px; white-space: nowrap }
+.mira-flash { position: fixed; z-index: 111; background: #fff; border-radius: 6px; pointer-events: none }
+.mira-cor { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: #1b2126; box-shadow: 0 4px 14px rgb(0 0 0 / .4); font: 14px var(--mono) }
+.mira-cor i { width: 24px; height: 24px; border-radius: 99px; box-shadow: 0 0 0 1px rgb(255 255 255 / .3) }

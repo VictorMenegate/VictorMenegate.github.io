@@ -1,0 +1,53 @@
+#janelas { position: fixed; inset: 0; z-index: 2; pointer-events: none }
+.janela { position: absolute; pointer-events: auto; overflow: hidden; transform-origin: 0 0; container: janela / size; border-radius: var(--raio-janela); background: #f3f3f3; color: #1b1b1b; box-shadow: 0 2px 20px rgb(0 0 0 / .28); font: 400 14px/1.35 var(--win); color-scheme: light }
+.janela.fora { visibility: hidden; pointer-events: none }
+.janela.saindo { pointer-events: none; z-index: 0 !important }
+.janela.cheia { border-radius: 0 }
+/* A que não está em uso escurece um tico, como no projeto. */
+.janela::after { content: ''; position: absolute; inset: 0; background: #000; opacity: .05; pointer-events: none; transition: opacity .2s; border-radius: inherit; z-index: 9 }
+.janela.ativa::after { opacity: 0 }
+.janela.arrastando { z-index: 99999 !important; cursor: grabbing; box-shadow: 0 14px 44px rgb(0 0 0 / .45); opacity: .95 }
+.janela.alvo::after { opacity: 1; background: rgb(150 205 248 / .3); box-shadow: inset 0 0 0 3px var(--primaria) }
+.janela.copia { position: absolute; left: 0; top: 0; box-shadow: none; pointer-events: none }
+
+.comum .janela { border-radius: 8px; outline: 1px solid rgb(0 0 0 / .22); box-shadow: 0 8px 26px rgb(0 0 0 / .3) }
+.comum .janela.ativa { box-shadow: 0 16px 48px rgb(0 0 0 / .42) }
+.comum .janela::after { opacity: 0 }
+
+.win { position: absolute; inset: 0; display: flex; flex-direction: column }
+[data-alca] { touch-action: none; cursor: default }
+
+/* Barra de título e botões da janela */
+.titulo { display: flex; align-items: center; height: 32px; flex: none; padding-left: 18px; gap: 14px; font-size: 12px }
+.titulo-t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.wbs { display: flex; align-self: flex-start; margin-left: auto; color: #1b1b1b; flex: none }
+.janela:not(.ativa) .wbs, .janela:not(.ativa) .titulo-t { color: #8d8d8d }
+.wb { width: 46px; height: 32px; display: grid; place-items: center }
+.wb svg { width: 10px; height: 10px; overflow: visible }
+.wb:hover { background: rgb(0 0 0 / .06); color: #1b1b1b }
+.wb-x:hover { background: #c42b1c; color: #fff }
+@container janela (width < 330px) { .wb { width: 36px } }
+
+/* Faixa de abas, no bloco de notas, no navegador e no terminal */
+.faixa { display: flex; align-items: flex-end; height: 41px; flex: none; background: #e8e8e8; padding-left: 15px; position: relative }
+.faixa > .ic { margin: 0 14px 11px 1px }
+.faixa .wbs { position: relative }
+.aba { display: flex; align-items: center; gap: 8px; width: 240px; min-width: 0; height: 32px; padding: 0 8px 0 11px; border-radius: 9px 9px 0 0; background: #f9f9f9; font-size: 12px; position: relative }
+.aba::before, .aba::after { content: ''; position: absolute; bottom: 0; width: 8px; height: 8px; background: radial-gradient(circle at 0 0, transparent 7.6px, #f9f9f9 8px) }
+.aba::before { right: 100% }
+.aba::after { left: 100%; transform: scaleX(-1) }
+.aba-t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.aba-x { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; flex: none }
+.aba-x:hover, .faixa-mais:hover { background: rgb(0 0 0 / .07) }
+.aba-ponto { width: 7px; height: 7px; border-radius: 9px; background: #6d6d6d; opacity: 0 }
+.aba-ponto.sim { opacity: 1 }
+.faixa-mais { width: 30px; height: 26px; border-radius: 5px; display: grid; place-items: center; margin: 0 8px 3px 10px; flex: none }
+
+/* Menu suspenso */
+.menu { position: relative }
+.menu-b { height: 28px; padding: 0 10px; border-radius: 5px }
+.menu-b:hover, .menu-b[aria-expanded=true] { background: rgb(0 0 0 / .05) }
+.menu-lista { position: absolute; top: 31px; left: 0; min-width: 196px; padding: 4px; border-radius: 8px; background: #fbfbfb; box-shadow: 0 8px 20px rgb(0 0 0 / .18), 0 0 0 1px rgb(0 0 0 / .08); z-index: 8 }
+.menu-i { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; height: 30px; padding: 0 10px; border-radius: 5px; text-align: left; font-size: 13px }
+.menu-i:hover { background: rgb(0 0 0 / .05) }
+.menu-i kbd { font: 11px var(--win); color: #6b6b6b }

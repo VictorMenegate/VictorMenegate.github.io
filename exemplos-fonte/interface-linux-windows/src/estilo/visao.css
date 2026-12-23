@@ -1,0 +1,48 @@
+/* A visão geral: busca de 56 com raio 28 e, embaixo, a fileira de áreas em escala .18 */
+#visao { position: fixed; inset: var(--barra) 0 0; z-index: 25; display: flex; flex-direction: column; align-items: center; padding-top: 10px; transform-origin: 50% 0 }
+.v-busca { position: relative; width: 365px; max-width: calc(100vw - 20px); border-radius: 28px; box-shadow: 0 1px 9px 1px rgb(0 0 0 / .3); overflow: hidden; --tinta: rgb(26 30 34 / .8); transition: width .3s var(--entra); flex: none }
+.buscando .v-busca { width: 515px }
+.v-linha { display: flex; align-items: center; height: 56px; padding: 0 7px 0 11px; gap: 6px }
+.v-lupa { position: relative; width: 38px; height: 38px; color: var(--secundaria-c); flex: none; display: grid; place-items: center }
+.v-lupa svg, .v-lupa .simb { grid-area: 1 / 1 }
+.v-lupa .simb { color: var(--sobre-secundaria-c) }
+.v-campo { position: relative; flex: 1; min-width: 0; height: 40px; border-radius: 99px; background: var(--c1); cursor: text }
+.v-campo input { width: 100%; height: 100%; padding: 0 15px }
+.v-campo span { position: absolute; inset: 0 14px 0 15px; line-height: 40px; color: var(--fraco); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; visibility: hidden }
+.v-campo input:placeholder-shown + span { visibility: visible }
+.v-linha .bs { width: 40px; height: 40px; flex: none }
+.v-lista { display: none; max-height: min(430px, calc(100vh - 200px)); padding: 10px; border-top: 1px solid rgb(255 255 255 / .1); flex-direction: column; gap: 2px }
+.buscando .v-lista { display: flex }
+.v-item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 24px 6px 10px; border-radius: 17px; text-align: left; flex: none }
+.v-item.sim { background: var(--primaria-c); color: var(--sobre-primaria-c) }
+.v-ic { width: 35px; display: grid; place-items: center; flex: none }
+.v-nome { flex: 1; min-width: 0; line-height: 1.2 }
+.v-nome span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.v-nome small { display: block; font-size: 12px; color: var(--fraco) }
+.v-item.sim small { color: inherit; opacity: .75 }
+.v-nome u { color: var(--primaria); text-underline-offset: 3px; text-decoration-thickness: 1.5px }
+.v-verbo { font-size: 15px; opacity: 0 }
+.sim .v-verbo { opacity: 1 }
+
+.v-faixa { position: relative; margin-top: 20px; border-radius: 33px; box-shadow: 0 1px 9px 1px rgb(0 0 0 / .3); flex: none; --tinta: rgb(31 34 37 / .78) }
+.buscando .v-faixa, .buscando .v-dica { display: none }
+.v-cel { position: absolute; border-radius: 8px; background: rgb(255 255 255 / .025); transition: background-color .15s }
+.v-cel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid transparent; transition: border-color .15s }
+.v-cel span { font: 45px/1 'Numeros', var(--ui); color: rgb(224 227 232 / .2) }
+.v-cel:first-child { border-radius: 23px 8px 8px 23px }
+.v-cel:nth-child(5) { border-radius: 8px 23px 23px 8px }
+.v-marca { position: absolute; left: 0; top: 0; border: 2px solid var(--secundaria); border-radius: 13px; pointer-events: none; transition: transform .32s var(--entra) }
+.v-marca.pri { border-radius: 23px 13px 13px 23px }
+.v-marca.ult { border-radius: 13px 23px 23px 13px }
+.v-cel.alvo { background: rgb(150 205 248 / .16) }
+.v-cel.alvo::after { border-color: var(--primaria) }
+.v-minis { position: absolute; inset: 0; pointer-events: none }
+.mini { position: absolute; overflow: hidden; border-radius: 12px; pointer-events: auto; cursor: grab; touch-action: none; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / .3); display: grid; place-items: center; transform-origin: 0 0 }
+.mini::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: transparent; transition: background-color .15s; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12) }
+.mini:hover::after { background: rgb(150 205 248 / .13) }
+.mini .copia { transform-origin: 0 0; border-radius: 0 !important }
+.mini > .ic { position: relative; z-index: 2; filter: drop-shadow(0 2px 5px rgb(0 0 0 / .22)); pointer-events: none }
+.mini.voando { z-index: 9; cursor: grabbing; box-shadow: 0 10px 26px rgb(0 0 0 / .5); opacity: .94 }
+.v-dica { position: absolute; z-index: 5; padding: 4px 9px; border-radius: 8px; background: var(--inv); color: var(--sobre-inv); font-size: 12.5px; line-height: 1.25; pointer-events: none; white-space: nowrap }
+.v-dica span { display: block }
+.v-doca { display: none }

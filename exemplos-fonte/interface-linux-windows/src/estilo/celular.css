@@ -1,0 +1,80 @@
+/* Celular em pé: a barra fica enxuta, a lateral ocupa a tela e as áreas viram uma grade. */
+.celular #barra { grid-template-columns: auto 1fr auto; padding: 0 4px }
+.celular .b-esq, .celular .b-rec, .celular .b-util, .celular .b-tray, .celular .b-sep, .celular .b-data, .celular .b-sep2 { display: none }
+.celular .b-meio { display: contents }
+.celular .b-grupo { width: auto; height: 34px }
+.celular .b-grel { order: -1; grid-column: 1; grid-row: 1; padding: 0 12px }
+.celular .b-gar { grid-column: 2; grid-row: 1; justify-self: center; height: 34px; padding: 0 5px }
+.celular .b-dir { grid-column: 3; grid-row: 1; padding: 0 }
+.celular .ar-pilula { height: 28px }
+.celular .ar { width: 30px; height: 28px }
+.celular .ar-ativa { left: 3px; top: 2px; width: calc(24px + (var(--ate) - var(--de)) * 30px); height: 24px; transform: translateX(calc(var(--de) * 30px)) }
+.celular .ar::before { inset: -8px 0 }
+.celular .b-rede { height: 38px; width: 48px; padding: 0 }
+.celular .b-hora { font-size: 16px }
+
+.celular #teclas { height: 50px; padding: 0 8px calc(env(safe-area-inset-bottom) * .5); display: flex; justify-content: space-between; gap: 6px }
+.celular .k { height: 36px; padding: 0 6px; border-radius: 11px }
+.celular .k kbd { font-size: 13px; padding: 5px 8px 6px }
+.celular .k-voltar { height: 36px; padding: 0 10px 0 8px; border-radius: 11px }
+.celular .k-voltar span:last-child { font-size: 0 }
+.celular .k-voltar span:last-child::after { content: 'Voltar'; font-size: 13px }
+
+.celular .janela { font-size: 14px }
+.celular .faixa { height: 36px }
+.celular .aba { height: 29px }
+.celular .notas-campo, .celular .nav-campo, .celular .term-campo, .celular .arq-busca input, .celular .v-campo { font-size: 16px }
+.celular .term-corpo { font-size: 13px }
+.celular .wb { width: 42px }
+.celular .nav-pagina { touch-action: pan-y }
+
+.celular #visao { overflow: auto; padding-bottom: 60px }
+.celular .v-busca, .celular .buscando .v-busca { width: calc(100vw - 20px) }
+.celular .v-faixa { margin-top: 14px; border-radius: 26px }
+.celular .v-cel, .celular .v-cel:first-child, .celular .v-cel:nth-child(5) { border-radius: 14px }
+.celular .v-doca { display: flex; justify-content: center; gap: 2px; margin-top: 14px; padding: 6px; border-radius: 24px; background: rgb(16 22 27 / .82) }
+.celular .buscando .v-doca { display: none }
+.celular .v-doca button { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px }
+.celular .v-doca button:active { background: var(--c2-a) }
+
+.celular #lateral { width: calc(100vw - 10px) }
+.celular .l-controle { height: 44px }
+.celular .c-semana, .celular .c-dias { grid-template-columns: repeat(7, minmax(0, 38px)) }
+
+.celular .s-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; width: min(100vw - 32px, 380px) }
+.celular .s-b { width: auto; height: auto; aspect-ratio: 1; border-radius: 24px }
+.celular .s-b .simb { font-size: 34px !important }
+.celular .s-b.sim { border-radius: 60px }
+.celular .s-caixa > p .s-tecla { display: none }
+.celular .s-caixa > p .s-toque { display: block }
+.celular .mi { gap: 12px }
+.celular .mi-capa { width: 88px; height: 88px }
+.celular #folha dl { columns: 1 }
+.celular #folha { padding: 18px }
+
+/* No celular o vão entre as janelas é o único lugar onde o relógio apareceria, aos pedaços. */
+.celular .grande { bottom: 74px; left: 18px }
+.celular:not(.vazia) .grande { opacity: 0; transition-delay: 0s }
+.celular .tb-sis, .celular .tb-fim > .simb { display: none }
+.celular .tb-centro { margin-right: 74px }
+.celular .tb-b { width: 40px }
+.celular #ligar { right: 50%; margin-right: -133px; width: 266px; justify-content: center }
+
+/* Celular estreito */
+@media (max-width: 375px) {
+  .celular .l-ligado { font-size: 14.5px; gap: 7px; padding: 0 12px 0 10px }
+  .celular .l-botoes .bs { width: 37px }
+  .celular .c-nome { font-size: 16px; padding: 0 11px }
+  .celular .c-semana, .celular .c-dias { font-size: 14px }
+}
+@media (max-width: 345px) {
+  .celular .l-ligado .simb, .celular .k-voltar span:last-child { display: none }
+  .celular .l-alt { padding: 0 6px; gap: 6px }
+  .celular .l-alt-ic { width: 32px; height: 32px }
+  .celular .c-nome { font-size: 14.5px; padding: 0 9px }
+  .celular .c-topo .bs { width: 28px }
+  .celular .v-doca button { width: 41px }
+  .celular .tb-b { width: 33px }
+  .celular .tb-centro { gap: 2px; margin-right: 76px }
+  .celular .k { padding: 0 4px }
+}

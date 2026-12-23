@@ -4,3 +4,5 @@ dist
 public/exemplos/*
 !public/exemplos/vitral
 !public/exemplos/oihora
+!public/exemplos/gastos-pessoais
+!public/exemplos/interface-linux-windows

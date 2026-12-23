@@ -1,0 +1,142 @@
+/* A lateral: 445 de largura, colada na direita com 5 de margem. O raio fica um pouco abaixo do da janela,
+   senão o canto branco dela aparece por trás. */
+#lateral { position: fixed; right: 5px; top: calc(var(--barra) + 5px); bottom: 5px; width: 445px; max-width: calc(100vw - 10px); z-index: 40; border-radius: clamp(0px, var(--raio-janela) - 2px, 19px); padding: 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 9px 1px rgb(0 0 0 / .32), inset 0 0 0 1px rgb(150 165 180 / .16); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y }
+.l-topo { display: flex; justify-content: space-between; align-items: center; height: 48px; flex: none }
+.l-ligado { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px 0 12px; border-radius: 99px; background: var(--c1); font-size: 16px; white-space: nowrap }
+.l-botoes { display: flex; padding: 4px; border-radius: 99px; background: var(--c1) }
+.l-botoes .bs { width: 40px; height: 40px }
+.l-quadro { background: var(--c1); border-radius: 17px; flex: none }
+
+.l-alts { padding: 6px; display: grid; gap: 6px }
+.l-grade { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 6px }
+.l-alt { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 8px; border-radius: 28px; background: var(--c2); text-align: left; min-width: 0; transition: background-color .2s, border-radius .3s var(--padrao) }
+.l-alt:hover { background: var(--c2-h) }
+.l-alt.sim { border-radius: 21px }
+.l-alt-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 99px; background: var(--c3); color: var(--texto2); flex: none; transition: background-color .2s, border-radius .3s var(--padrao) }
+.l-alt.sim .l-alt-ic { background: var(--primaria); color: var(--sobre-primaria); border-radius: 15px }
+.l-alt-t { min-width: 0; line-height: 1.2; transition: opacity .2s }
+.l-alt:not(.sim) .l-alt-t { opacity: .6 }
+.l-alt-t strong { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis }
+.l-alt-t small { display: block; font-size: 12px; color: var(--texto2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.l-alt.so { justify-content: center; border-radius: 28px }
+.l-alt.so.sim { background: var(--primaria); color: var(--sobre-primaria); border-radius: 21px }
+
+.l-controles { display: grid; gap: 4px; padding: 2px 4px }
+.l-controles.some { display: none }
+.l-controle { position: relative; height: 40px; display: flex; align-items: center; --v: .5; cursor: pointer }
+.l-controle input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; touch-action: none }
+.l-controle > .simb { position: absolute; left: 9px; color: var(--sobre-primaria); pointer-events: none }
+.l-trilho { position: absolute; inset: 5px 0; overflow: hidden; border-radius: 9px }
+.l-trilho i { position: absolute; inset: 0; border-radius: 9px 4px 4px 9px; background: var(--primaria); --q: calc(36px + var(--v) * (100% - 42px)); clip-path: inset(0 calc(100% - var(--q)) 0 0 round 9px 4px 4px 9px) }
+.l-trilho i:last-child { background: var(--secundaria-c); clip-path: inset(0 0 0 calc(var(--q) + 11px) round 4px 9px 9px 4px) }
+.l-controle::after { content: ''; position: absolute; top: 0; left: calc(40px + var(--v) * (100% - 42px)); width: 4px; height: calc(100% - 1px); border-radius: 9px; background: var(--primaria); pointer-events: none }
+.l-trilho b { display: none }
+.l-controle:focus-within::after { background: var(--sobre-primaria-c) }
+
+.l-meio { container: meio / size; flex: 1 1 120px; min-height: 118px; display: flex; flex-direction: column; padding: 6px }
+.l-avisos { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px }
+.l-avisos.vazia { align-items: center; justify-content: center }
+.l-nada { display: grid; justify-items: center; gap: 7px; color: var(--fraco); font-size: 16px }
+.l-nada > span { display: grid; place-items: center; color: #3b5465 }
+.l-nada > span > * { grid-area: 1 / 1 }
+.l-nada .simb { color: var(--sobre-secundaria-c); margin-top: -4px }
+@container meio (height < 170px) { .l-nada > span { display: none } }
+@container meio (height < 90px) { .l-avisos.vazia { display: none } .l-avisos-pe { padding: 0 } }
+.l-avisos-pe { display: flex; gap: 6px; flex: none; padding-top: 6px }
+.l-avisos-pe > * { height: 36px; border-radius: 99px; background: var(--c2) }
+.l-avisos-pe .bs { width: 54px }
+.l-avisos-pe .bs.sim { background: var(--primaria); color: var(--sobre-primaria) }
+.l-conta { flex: 1; display: grid; place-items: center; font-size: 14px }
+
+.aviso-c { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 12px; border-radius: 12px; background: var(--c2); line-height: 1.25 }
+.aviso-c > div { flex: 1; min-width: 0 }
+.aviso-c p { display: flex; gap: 8px; align-items: baseline }
+.aviso-c strong { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.aviso-c time { color: var(--fraco); font-size: 12px; white-space: nowrap }
+.aviso-c div > span { color: var(--texto2); font-size: 13.5px }
+.aviso-ic, .aviso-cor { width: 38px; height: 38px; border-radius: 99px; display: grid; place-items: center; background: var(--secundaria-c); color: var(--sobre-secundaria-c); flex: none }
+#avisos { position: fixed; right: 12px; top: calc(var(--barra) + 12px); width: 340px; max-width: calc(100vw - 24px); z-index: 55; display: grid; gap: 8px; pointer-events: none }
+#avisos .aviso-c { pointer-events: auto; background: #1f262c; box-shadow: 0 6px 22px rgb(0 0 0 / .38); border-radius: 17px }
+
+/* Bloco de baixo */
+.l-baixo { height: 350px; display: flex; padding: 10px 12px 10px 8px; position: relative; overflow: hidden; transition: height .3s var(--entra) }
+.l-baixo.dobrado { height: 50px }
+.l-baixo.dobrado .l-trilho-abas, .l-baixo.dobrado .l-palco { visibility: hidden }
+.l-resumo { position: absolute; left: 52px; top: 0; height: 50px; display: none; align-items: center; color: var(--texto2) }
+.l-baixo.dobrado .l-resumo { display: flex }
+.l-lado { width: 82px; flex: none; position: relative }
+.l-dobra { width: 30px; height: 30px; margin-left: 2px; background: var(--c1) }
+.l-trilho-abas { position: absolute; inset: 0 8px 0 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding-top: 22px }
+.l-trilho-abas button { display: grid; justify-items: center; gap: 2px; font-size: 13px; color: var(--texto2) }
+.l-trilho-abas button > span { width: 56px; height: 31px; border-radius: 99px; display: grid; place-items: center; transition: background-color .2s }
+.l-trilho-abas button:hover > span { background: var(--c2) }
+.l-trilho-abas .sim { color: var(--texto) }
+.l-trilho-abas .sim > span { background: rgb(150 205 248 / .2); color: var(--sobre-primaria-c) }
+.l-palco { flex: 1; min-width: 0; position: relative; container: palco / size }
+.l-palco > * { position: absolute; inset: 0 }
+
+.l-cal { display: flex; flex-direction: column; gap: 5px }
+.c-topo { display: flex; align-items: center; gap: 5px }
+.c-nome { height: 34px; padding: 0 14px; margin-right: auto; border-radius: 99px; background: var(--c1); font-size: 18px; white-space: nowrap }
+.c-nome:hover { background: var(--c2-h) }
+.c-topo .bs { width: 34px; height: 34px; background: var(--c1) }
+.c-topo .bs:hover { background: var(--c2-h) }
+.c-semana, .c-dias { display: grid; grid-template-columns: repeat(7, 38px); justify-content: space-between }
+.c-semana span { height: clamp(22px, 10cqh, 32px); display: grid; place-items: center; font-weight: 550; color: var(--fraco) }
+.c-dias { flex: 1; align-content: space-between }
+.c-dias span { height: clamp(26px, (100cqh - 76px) / 6, 38px); display: grid; place-items: center; border-radius: 12px; font-variant-numeric: tabular-nums }
+.c-dias span:not(.hoje):hover { background: var(--c2) }
+.c-dias .fora { color: #5a646d }
+.c-dias .hoje { background: var(--primaria); color: var(--sobre-primaria); font-weight: 600 }
+
+.l-fazer, .l-timer, .l-sobre { display: flex; flex-direction: column; gap: 8px }
+.f-abas { display: flex; border-bottom: 1px solid rgb(255 255 255 / .1); flex: none }
+.f-abas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; position: relative; color: var(--texto2); font-size: 14px; border-radius: 12px 12px 0 0 }
+.f-abas button:hover { background: var(--c1) }
+.f-abas .sim { color: var(--primaria) }
+.f-abas .sim::after { content: ''; position: absolute; bottom: -1px; left: 26%; right: 26%; height: 3px; border-radius: 3px 3px 0 0; background: var(--primaria) }
+.f-lista { flex: 1; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 5px; padding-bottom: 60px }
+.f-lista li:not(.f-nada) { display: flex; align-items: center; gap: 2px; padding: 5px 5px 5px 12px; min-height: 42px; border-radius: 12px; background: var(--c2); flex: none }
+.f-lista li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.f-lista .bs { width: 32px; height: 32px }
+.f-nada { margin: auto; display: grid; justify-items: center; gap: 10px; color: var(--fraco); text-align: center }
+.f-mais { position: absolute; right: 2px; bottom: 2px; width: 50px; height: 50px; border-radius: 16px; background: var(--primaria-c); color: var(--sobre-primaria-c); display: grid; place-items: center; box-shadow: 0 2px 8px rgb(0 0 0 / .3) }
+.f-mais:hover { background: #055a84 }
+.f-nova { position: absolute; left: 6px; right: 6px; top: 60px; padding: 18px; border-radius: 23px; background: #23292e; display: grid; gap: 14px; box-shadow: 0 8px 28px rgb(0 0 0 / .4); z-index: 2 }
+.f-nova strong { font-size: 18px; font-weight: 550 }
+.f-nova input { height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #5a646d; font-size: 16px; width: 100%; min-width: 0 }
+.f-nova input:focus { border: 2px solid var(--primaria); padding: 0 13px }
+.f-nova div { display: flex; justify-content: flex-end; gap: 4px }
+.f-nova button { height: 36px; padding: 0 16px; border-radius: 99px; color: var(--primaria); font-weight: 550 }
+.f-nova button:hover { background: rgb(150 205 248 / .12) }
+
+.t-anel { --d: clamp(100px, 100cqh - 104px, 176px); margin: auto; width: var(--d); height: var(--d); border-radius: 99px; display: grid; place-content: center; text-align: center; --v: 100; position: relative; font-variant-numeric: tabular-nums }
+.t-anel::before { content: ''; position: absolute; inset: 0; border-radius: 99px; background: conic-gradient(var(--primaria) calc(var(--v) * 1%), var(--secundaria-c) 0); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)) }
+.t-anel strong { font-size: calc(var(--d) * .216); font-weight: 500; line-height: 1.1 }
+.t-anel span { color: var(--texto2); font-size: 14px }
+.t-botoes { display: flex; justify-content: center; gap: 8px }
+.t-botoes button { height: 36px; min-width: 104px; border-radius: 99px; background: var(--c2) }
+.t-botoes .sim { background: var(--primaria); color: var(--sobre-primaria); font-weight: 550 }
+
+.l-sobre { padding: 4px 4px 0 6px; overflow: auto; scrollbar-width: none }
+.l-sobre h3 { font-size: 18px; font-weight: 550 }
+.l-sobre .creditos { font-size: 14.5px; line-height: 1.35 }
+@container palco (height < 300px) { .l-sobre { gap: 2px } .l-sobre h3 { font-size: 16px } .l-sobre .creditos { line-height: 1.25 } .l-sobre dl { gap: 0 } .l-sobre dd { margin-bottom: 3px } .l-sobre .creditos p { margin-top: 4px } }
+@container palco (height < 300px) and (width > 290px) { .l-sobre dl { grid-template-columns: auto 1fr; column-gap: 14px; align-items: baseline } }
+
+/* Tela baixa: primeiro encolhe o quadro de avisos, depois o resto se aperta para o calendário caber. */
+@media (max-height: 775px) { .l-meio.sem { min-height: 48px; flex-basis: 48px } }
+@media (max-height: 705px) { .l-baixo:not(.dobrado) { height: 312px } }
+@media (max-height: 665px) {
+  .l-meio.sem { display: none }
+  .l-baixo:not(.dobrado) { height: auto; flex: 1 0 236px }
+  .l-trilho-abas { gap: 3px }
+  .l-trilho-abas button > span { height: 27px }
+}
+@media (max-height: 620px) {
+  #lateral { gap: 7px }
+  .l-topo { height: 42px }
+  .l-alt { height: 50px }
+  .l-controle { height: 35px }
+  .c-nome, .c-topo .bs { height: 30px }
+}

@@ -1,0 +1,101 @@
+@font-face { font-family: 'Google Sans Flex'; src: url('../fontes/google-sans-flex.woff2') format('woff2'); font-weight: 400 700; font-display: block }
+@font-face { font-family: 'Relogio'; src: url('../fontes/relogio.woff2') format('woff2'); font-display: block }
+@font-face { font-family: 'Numeros'; src: url('../fontes/space-grotesk.woff2') format('woff2'); font-display: block }
+@font-face { font-family: 'JetBrains Mono'; src: url('../fontes/jetbrains-mono.woff2') format('woff2'); font-display: block }
+@font-face { font-family: 'Open Sans'; src: url('../fontes/open-sans.woff2') format('woff2'); font-weight: 400; font-display: block }
+@font-face { font-family: 'Open Sans'; src: url('../fontes/open-sans-600.woff2') format('woff2'); font-weight: 600; font-display: block }
+@font-face { font-family: 'Simbolos'; src: url('../fontes/simbolos.woff2') format('woff2'); font-weight: 300 600; font-display: block }
+
+:root {
+  /* A paleta que o tema tira do papel de parede azul, medida nas capturas do projeto. */
+  --primaria: #96cdf8;
+  --sobre-primaria: #00344e;
+  --primaria-c: #004b70;
+  --sobre-primaria-c: #c9e6ff;
+  --secundaria: #b7c9d9;
+  --secundaria-c: #384956;
+  --sobre-secundaria-c: #d3e5f6;
+  --fundo: #101417;
+  --sup: #1c2024;
+  --sup-alta: #272a2e;
+  --texto: #e0e3e8;
+  --texto2: #c6cbd2;
+  --fraco: #9ba1a8;
+  --linha: #41474d;
+  --inv: #e0e3e8;
+  --sobre-inv: #2d3135;
+  --erro: #ffb4ab;
+  /* As camadas de vidro são branco bem fraco por cima do papel já desfocado. */
+  --c1: rgb(255 255 255 / .06);
+  --c1-h: rgb(255 255 255 / .1);
+  --c1-a: rgb(255 255 255 / .14);
+  --c2: rgb(255 255 255 / .08);
+  --c2-h: rgb(255 255 255 / .12);
+  --c2-a: rgb(255 255 255 / .16);
+  --c3: rgb(255 255 255 / .11);
+  --c3-h: rgb(255 255 255 / .15);
+  --tinta: rgb(20 25 29 / .72);
+  --raio-janela: 18px;
+  --barra: 40px;
+
+  --ui: 'Google Sans Flex', system-ui, sans-serif;
+  --win: 'Segoe UI Variable Text', 'Segoe UI', 'Open Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --rapida: cubic-bezier(.42, 1.67, .21, .9);
+  --padrao: cubic-bezier(.38, 1.21, .22, 1);
+  --entra: cubic-bezier(.05, .7, .1, 1);
+  --efeito: cubic-bezier(.34, .8, .34, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
+body { font: 450 15px/1.25 var(--ui); color: var(--texto); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none }
+button, input, textarea { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; letter-spacing: inherit }
+button { cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default }
+input, textarea { user-select: text; -webkit-user-select: text; outline: 0 }
+ul, ol { list-style: none }
+[hidden] { display: none !important }
+:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px }
+textarea:focus-visible, input:focus-visible { outline: 0 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+[data-rola] { overflow: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgb(128 140 150 / .45) transparent }
+
+.simb { font-family: 'Simbolos'; font-weight: 400; font-style: normal; font-variation-settings: 'FILL' 0; line-height: 1; width: 1em; height: 1em; display: inline-block; flex: none; overflow: hidden; text-align: center; transition: font-variation-settings .2s var(--efeito); user-select: none }
+.simb.cheio { font-variation-settings: 'FILL' 1; font-weight: 600 }
+/* Ícone grande pede traço mais fino, como faz o tamanho óptico da fonte original. */
+.simb.fino { font-weight: 300 }
+.ic { display: block; flex: none }
+
+.bs { display: grid; place-items: center; min-width: 26px; min-height: 26px; border-radius: 99px; color: var(--texto); transition: background-color .15s }
+.bs:hover { background: var(--c2-h) }
+.bs:active { background: var(--c2-a) }
+.bs.sim { background: var(--secundaria-c); color: var(--sobre-secundaria-c) }
+.bs:disabled { opacity: .35; background: none }
+
+/* Papel de parede e vidro */
+#fundo { position: fixed; inset: 0; z-index: 0 }
+.papel { position: absolute; inset: 0; background: #0d2f54 url('../imagens/papel.webp') var(--papel-x) var(--papel-y) / var(--papel-l) var(--papel-a) no-repeat }
+.vidro { background:
+  linear-gradient(var(--tinta), var(--tinta)),
+  #17344d url('../imagens/papel-desfocado.webp') calc(var(--papel-x) - var(--vx, 0px)) calc(var(--papel-y) - var(--vy, 0px)) / var(--papel-l) var(--papel-a) no-repeat }
+
+.grande { position: absolute; left: clamp(16px, 2vw, 34px); bottom: 58px; color: #a9d6fa; opacity: 0; transition: opacity .4s; pointer-events: none }
+.grande strong { display: block; font: 400 clamp(76px, 14.4vh, 156px)/.86 'Relogio', var(--ui) }
+.grande span { display: block; font-size: clamp(15px, 1.9vh, 20px); font-weight: 550; margin: 14px 0 0 6px }
+.ligada .grande { opacity: 1; transition-delay: .3s }
+
+.cantos i { position: fixed; bottom: 0; width: 23px; height: 23px; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s }
+.cantos i:first-child { left: 0; background: radial-gradient(circle at 100% 0, transparent 22.5px, #000 23.2px) }
+.cantos i:last-child { right: 0; background: radial-gradient(circle at 0 0, transparent 22.5px, #000 23.2px) }
+.ligada:not(.tela-cheia) .cantos i { opacity: 1 }
+
+#veu { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 200 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important }
+}
+.sem-anima *, .sem-anima *::before, .sem-anima *::after { transition: none !important }
