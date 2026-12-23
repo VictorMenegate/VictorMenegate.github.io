@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /exemplos/
+
+Sitemap: https://victormenegate.github.io/sitemap.xml
