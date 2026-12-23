@@ -17,7 +17,7 @@ export function pintarFaixa(id: string, volta: string) {
   const codigo = $<HTMLAnchorElement>('.exemplo-codigo'), site = $<HTMLAnchorElement>('.exemplo-site')
   codigo.hidden = !p.codigo; if (p.codigo) codigo.href = p.codigo
   site.hidden = !p.site; if (p.site) site.href = p.site
-  $<HTMLAnchorElement>('.exemplo-aba').href = `./exemplos/${id}/index.html`
+  $<HTMLAnchorElement>('.exemplo-aba').href = `/exemplos/${id}/index.html`
   abreMais(false)
 }
 function abreMais(sim: boolean) { el.toggleAttribute('data-mais', sim); mais.setAttribute('aria-expanded', String(sim)); mais.textContent = sim ? 'Menos' : 'Sobre' }
@@ -28,7 +28,7 @@ const pedidos = new Set<string>()
 export async function adiantarExemplo(id: string) {
   if (pedidos.has(id) || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
   pedidos.add(id)
-  const base = new URL(`./exemplos/${id}/index.html`, location.href), pega = (u: URL) => fetch(u, { priority: 'low' }).then((r) => r.ok ? r.text() : '').catch(() => '')
+  const base = new URL(`/exemplos/${id}/index.html`, location.href), pega = (u: URL) => fetch(u, { priority: 'low' }).then((r) => r.ok ? r.text() : '').catch(() => '')
   const html = await pega(base)
   for (const [, u] of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(\.[^"]+\.(?:js|css|wasm))"/g)) void pega(new URL(u, base))
 }
@@ -41,7 +41,7 @@ export function abrirExemplo(id: string, pronto: () => void) {
   // Quadro novo a cada abertura, já com o endereço: trocar o src de um iframe existente cria uma volta a mais no histórico.
   const q = document.createElement('iframe')
   q.title = `Exemplo de ${p.nome}`
-  q.src = `./exemplos/${id}/index.html`
+  q.src = `/exemplos/${id}/index.html`
   q.addEventListener('load', () => { if (aberto === id) { el.dataset.pronto = ''; pronto() } }, { once: true })
   folha.replaceChildren(q)
 }

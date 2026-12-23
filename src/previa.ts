@@ -1,4 +1,5 @@
 import { projeto, regiaoDe } from './projetos.ts'
+import { escreverRota } from './rota.ts'
 import { pincelada, semear } from './tinta.ts'
 
 /** A prévia: uma foto da tela do projeto colada ao lado do planeta. No mouse acompanha o ponteiro; no toque aparece ao segurar e fica até tocar fora. */
@@ -20,10 +21,10 @@ export function mostrarPrevia(novo: string, toque = false) {
   if (novo === id) return
   id = novo; tam = null
   const p = projeto(novo)!
-  el.href = `#/${novo}`; el.tabIndex = -1; fala.textContent = p.faz
+  el.href = escreverRota({ tela: 'projeto', id: novo }); el.tabIndex = -1; fala.textContent = p.faz
   el.style.setProperty('--fita', pincelada(regiaoDe(p).cor, 120, 30, semear(novo) + 7, 0.75))
   el.style.setProperty('--torto', `${(semear(novo) % 2 ? 1 : -1) * (.5 + semear(novo) % 5 / 10)}deg`)
-  pilha.replaceChildren(...p.telas.map((t, i) => { const f = new Image(1360, 860); f.src = `./telas/${novo}/${t}.webp`; f.alt = ''; f.decoding = 'async'; f.className = i ? '' : 'na-frente'; return f }))
+  pilha.replaceChildren(...p.telas.map((t, i) => { const f = new Image(1360, 860); f.src = `/telas/${novo}/${t}.webp`; f.alt = ''; f.decoding = 'async'; f.className = i ? '' : 'na-frente'; return f }))
   clearTimeout(espera); clearInterval(troca)
   const primeira = pilha.firstElementChild as HTMLImageElement, atual = novo
   // de um planeta para o vizinho a troca é na hora; vindo do vazio, um respiro para não piscar no caminho do ponteiro

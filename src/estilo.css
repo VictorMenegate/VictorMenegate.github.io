@@ -144,7 +144,7 @@ body[data-tela=indice] .indice-dentro, body[data-tela=projeto][data-origem=indic
 .indice-topo nav { display: flex; gap: 1.6rem; }
 #indice .volta { color: var(--guache); text-decoration-color: #fbfdff66; font-size: 1.1875rem; }
 #indice .volta:hover { text-decoration-color: currentColor; }
-.sem-ceu .indice-topo .volta[href='#/'], .sem-ceu #topo, .sem-ceu #palco, .sem-ceu #rever, .sem-ceu #pular, .sem-ceu #dica { display: none; }
+.sem-ceu .indice-topo .volta[href='/'], .sem-ceu #topo, .sem-ceu #palco, .sem-ceu #rever, .sem-ceu #pular, .sem-ceu #dica { display: none; }
 .grupo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 3rem; }
 .grupo + .grupo { margin-top: 4.6rem; }
 .grupo-topo { position: sticky; top: 1.8rem; align-self: start; padding-bottom: 1rem; }

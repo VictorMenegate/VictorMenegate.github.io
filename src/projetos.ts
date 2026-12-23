@@ -29,7 +29,7 @@ const CASA = 'https://github.com/VictorMenegate/'
 export const USO_COMUM = 'Já usado numa empresa com mais de 80 funcionários.'
 export const usado = (p: Projeto) => !p.uso.startsWith('Feito para')
 
-/** a base dos 27 que vieram da plataforma da empresa: todos têm também testes, Docker e CI/CD */
+/** a base dos 27 que vieram da plataforma da empresa: todos têm também testes, Docker e integração contínua, que só checa: quem publica versão sozinho é o Vitral */
 export const BASE = ['React', 'TypeScript', 'Node.js', 'SQL']
 
 const app = (regiao: string, id: string, nome: string, faz: string, uso: string, telas: string[]): Projeto =>

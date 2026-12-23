@@ -2,7 +2,7 @@
 declare global { interface Window { __arte?: Record<string, Promise<Blob>> } }
 const caixa = window.__arte ??= {}, crua: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
 
-export const busca = (nome: string) => caixa[nome] ??= fetch(`./arte/${nome}.webp`).then((r) => { if (!r.ok) throw new Error(`${nome}: ${r.status}`); return r.blob() })
+export const busca = (nome: string) => caixa[nome] ??= fetch(`/arte/${nome}.webp`).then((r) => { if (!r.ok) throw new Error(`${nome}: ${r.status}`); return r.blob() })
 /** decodifica fora da linha principal; se a busca falhou, tenta mais uma vez */
 export const folha = async (nome: string) => createImageBitmap(await busca(nome).catch(() => { delete caixa[nome]; return busca(nome) }), crua)
 export const recorta = (de: ImageBitmap, x: number, y: number, l: number, a: number) => createImageBitmap(de, x, y, l, a, crua)

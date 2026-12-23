@@ -3,39 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Victor Menegate, desenvolvedor full stack, React e Node.js</title>
-<meta name="description" content="Desenvolvedor full stack em Presidente Prudente, SP: React, TypeScript, Node.js, SQL e Docker. {total} projetos que abrem no navegador, {abertos} com o código aberto.">
+<!--cabeca-->
 <meta name="theme-color" content="#16315f">
-<meta property="og:title" content="Victor Menegate, desenvolvedor full stack, React e Node.js">
-<meta property="og:description" content="{total} projetos que abrem no navegador, {abertos} com o código aberto: React, TypeScript, Node.js, SQL e Docker.">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://victormenegate.github.io/">
-<link rel="canonical" href="https://victormenegate.github.io/">
-<meta property="og:image" content="https://victormenegate.github.io/capa.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Victor Menegate, desenvolvedor full stack, React e Node.js: o nome pintado num céu de estrelas em aquarela, entre quatro planetas">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
 <!--pessoa-->
 <script>
 // Antes de tudo: decide se é a primeira visita, que começa pela subida, já pede a arte da primeira tela
 // e deixa os projetos e o Sobre guardados, para as fotos deles não disputarem a rede com o céu. Quem abre direto numa dessas páginas já a vê pronta, sem esperar o resto
 (function () {
-  var q = new URLSearchParams(location.search), viu = 0, a = window.__arte = {}
+  var velho = /^#\/([\w-]+)/.exec(location.hash), q = new URLSearchParams(location.search), viu = 0, a = window.__arte = {}
+  // link de antes, com #: vira o endereço de agora
+  if (velho) history.replaceState(null, '', (velho[1] === 'sobre' ? '/sobre/' : velho[1] === 'indice' ? '/projetos/' : '/projetos/' + velho[1] + '/') + location.search)
+  var onde = location.pathname
   try { viu = localStorage.getItem('subiu') } catch (e) {}
-  var sobe = q.has('t') || !(viu || location.hash.length > 2 || ['ceu', 'sobre', 'projeto', 'indice', 'sobre-mim'].some(function (n) { return q.has(n) }) || matchMedia('(prefers-reduced-motion: reduce)').matches)
-  document.documentElement.className = (sobe ? 'sobe' : '') + (/^#\/indice/.test(location.hash) ? '' : ' guarda-indice') + (/^#\/sobre/.test(location.hash) ? '' : ' guarda-sobre')
+  var sobe = q.has('t') || !(viu || onde !== '/' || ['ceu', 'sobre', 'projeto', 'indice', 'sobre-mim'].some(function (n) { return q.has(n) }) || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  document.documentElement.className = (sobe ? 'sobe' : '') + (onde === '/projetos/' ? '' : ' guarda-indice') + (onde === '/sobre/' ? '' : ' guarda-sobre')
+  // dentro de um projeto o céu fica atrás, e espera o exemplo
+  if (/^\/projetos\/./.test(onde)) return
   ;(sobe ? ['dia', innerWidth < innerHeight ? 'nome-em-pe' : 'nome', 'nuvem-0', 'nuvem-1', 'nuvem-2', 'nuvem-3', 'nuvem-4'] : []).concat(['respingos', 'universo-4', 'universo-0', 'universo-1', 'universo-2', 'universo-3', 'universo-5', 'planetas']).forEach(function (n) {
-    (a[n] = fetch('./arte/' + n + '.webp').then(function (r) { if (!r.ok) throw Error(n); return r.blob() })).catch(function () {})
+    (a[n] = fetch('/arte/' + n + '.webp').then(function (r) { if (!r.ok) throw Error(n); return r.blob() })).catch(function () {})
   })
 })()
 </script>
-<script type="module" src="./src/main.ts"></script>
+<script type="module" src="/src/main.ts"></script>
 </head>
 <body data-tela="ceu">
-<script>var vai = /^#\/(sobre|indice)/.exec(location.hash); if (vai) document.body.dataset.tela = vai[1]</script>
+<script>if (/^\/(sobre|projetos)\/$/.test(location.pathname)) document.body.dataset.tela = location.pathname === '/sobre/' ? 'sobre' : 'indice'</script>
 <div id="palco">
 <canvas id="ceu" aria-hidden="true"></canvas>
 <p id="cargo" aria-hidden="true"><!--cargo--></p>
@@ -44,9 +37,9 @@
 </div>
 
 <header id="topo">
-<h1><a href="#/">Victor Menegate</a></h1>
+<h1><a href="/">Victor Menegate</a></h1>
 <p><!--cargo--></p>
-<nav aria-label="Páginas"><a href="#/indice">Projetos</a><a href="#/sobre">Sobre</a><!--contato--></nav>
+<nav aria-label="Páginas"><a href="/projetos/">Projetos</a><a href="/sobre/">Sobre</a><!--contato--></nav>
 </header>
 
 <button id="pular" type="button" hidden>Pular</button>
@@ -61,7 +54,7 @@
 
 <section id="indice" aria-labelledby="indice-titulo" inert>
 <div class="indice-dentro">
-<div class="indice-topo"><h2 id="indice-titulo" tabindex="-1">Projetos</h2><nav aria-label="Dos projetos"><a href="#/sobre" class="volta">Sobre</a><a href="#/" class="volta">Voltar ao céu</a></nav><p>Victor Menegate, <!--cargo-minusculo-->. <!--fala--></p></div>
+<div class="indice-topo"><h2 id="indice-titulo" tabindex="-1">Projetos</h2><nav aria-label="Dos projetos"><a href="/sobre/" class="volta">Sobre</a><a href="/" class="volta">Voltar ao céu</a></nav><p>Victor Menegate, <!--cargo-minusculo-->. <!--fala--></p></div>
 <!--indice-->
 </div>
 </section>
@@ -70,12 +63,11 @@
 <section id="exemplo" aria-labelledby="exemplo-nome" inert>
 <div class="exemplo-barra papel">
 <button type="button" class="volta" data-fechar><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12.4C14.6 11.6 9.5 12 5 12.2M10.6 6.2C9 8.4 7.2 10.5 5 12.2c2.3 1.3 4.4 3.2 6 5.4"/></svg><span>Voltar ao céu</span></button>
-<div class="exemplo-fala"><div class="exemplo-titulo"><h2 id="exemplo-nome" tabindex="-1"></h2><p id="exemplo-pilha"></p></div><p id="exemplo-faz"></p><p id="exemplo-uso"></p></div>
-<div class="exemplo-ir"><a class="exemplo-codigo" target="_blank" rel="noopener">Código</a><a class="exemplo-site" target="_blank" rel="noopener">Site</a><a class="exemplo-aba" target="_blank" rel="noopener">Nova aba</a></div>
+<!--faixa-->
 <button type="button" class="exemplo-mais" aria-expanded="false">Sobre</button>
 </div>
 <div class="exemplo-folha"></div>
 </section>
-<noscript><style>#indice{position:static!important;visibility:visible!important;opacity:1!important;transform:none!important}#palco,#pular,#rever{display:none}</style></noscript>
+<noscript><style>#indice{position:static!important;visibility:visible!important;opacity:1!important;transform:none!important}#palco,#pular,#rever,.exemplo-folha,.exemplo-mais{display:none}.chegou #exemplo{position:static;display:block}</style></noscript>
 </body>
 </html>

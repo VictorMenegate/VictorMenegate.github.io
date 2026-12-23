@@ -3,19 +3,20 @@ import '@fontsource/im-fell-double-pica/latin-400-italic.css'
 import '@fontsource/alegreya-sans/latin-400.css'
 import '@fontsource/alegreya-sans/latin-500.css'
 import './estilo.css'
+import { tituloDe } from './cabeca.ts'
 import { abrirExemplo, adiantarExemplo, fecharExemplo, pintarFaixa } from './exemplo.ts'
 import { idade } from './eu.ts'
 import type { Motor, Quadro } from './motor.ts'
 import { CeuCaiu, criarCeu } from './ceu/ceu.ts'
 import { esconderPrevia, mostrarPrevia, porPrevia, previaDe } from './previa.ts'
 import { PROJETOS, REGIOES, projeto } from './projetos.ts'
-import { escreverRota, lerRota, rotaDaBusca, type Rota } from './rota.ts'
+import { deAntes, escreverRota, lerCaminho, rotaDaBusca, type Rota } from './rota.ts'
 import { pincelada, rasgo } from './tinta.ts'
 
 declare global { interface Window { __pronto?: boolean; __duracao?: number; __motor?: Motor } }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
-const corpo = document.body, titulo = document.title
+const corpo = document.body
 let canvas = $<HTMLCanvasElement>('#ceu')
 const busca = new URLSearchParams(location.search)
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -112,6 +113,8 @@ const ceuAparece = () => rota.tela !== 'projeto' || origem === 'ceu' && !corpo.c
 /** atrás do índice ele é só fundo */
 const ceuCalmo = () => rota.tela === 'indice' || rota.tela === 'projeto' && origem === 'indice'
 
+/** avisa quem espera o exemplo carregar */
+let exemploNaTela = () => {}
 /** entra no planeta: o céu mergulha até ele cobrir a tela, e o exemplo se abre do meio dele */
 function entrar(id: string, direto: boolean) {
   void adiantarExemplo(id)
@@ -121,7 +124,7 @@ function entrar(id: string, direto: boolean) {
     if (vez !== chegada || rota.tela !== 'projeto') return
     // o app do exemplo divide a página com o céu: enquanto ele monta, o céu já cheio do planeta fica parado
     corpo.classList.add('chegou'); ligarCeu(false)
-    abrirExemplo(id, () => { if (vez === chegada) window.__pronto = true })
+    abrirExemplo(id, () => { if (vez === chegada) { window.__pronto = true; exemploNaTela() } })
     $('#exemplo-nome').focus({ preventScroll: true })
   }
   if (direto || !motor) abre(); else setTimeout(abre, Math.max(0, seg * 1000 - 40))
@@ -150,24 +153,37 @@ function aplicar(nova: Rota, imediato = false) {
     if (antes.tela === 'projeto') { fecharExemplo(); corpo.classList.remove('chegou') }
     entrar(nova.id, imediato || parado || origem === 'indice')
   } else {
-    chegada++; corpo.classList.remove('chegou'); fecharExemplo()
+    chegada++; corpo.classList.remove('chegou'); fecharExemplo(); exemploNaTela()
     ligarCeu(true); motor?.soltar()
   }
   motor?.calmo(ceuCalmo(), imediato)
   for (const [s, ligado] of [['#sobre', nova.tela === 'sobre'], ['#indice', nova.tela === 'indice' || corpo.classList.contains('sem-ceu') && nova.tela === 'ceu'], ['#exemplo', nova.tela === 'projeto'], ['#palco', nova.tela === 'ceu'], ['#topo', nova.tela === 'ceu']] as const) $(s).inert = !ligado
-  document.title = nova.tela === 'projeto' ? `${projeto(nova.id)!.nome}, Victor Menegate` : titulo
+  document.title = tituloDe(nova)
   if (imediato) return
   if (nova.tela === 'sobre') $('#sobre-titulo').focus({ preventScroll: true })
   else if (nova.tela === 'indice') $('#indice-titulo').focus({ preventScroll: true })
   else if (nova.tela === 'ceu' && antes.tela === 'projeto') nomes.get(antes.id)?.focus({ preventScroll: true })
 }
 
-const ir = (r: Rota) => { const h = escreverRota(r); if (location.hash !== h) location.hash = h; else aplicar(r) }
+/** a tela do endereço de agora. Link de antes, com #, e endereço que não existe viram o certo */
+function daqui(): Rota {
+  const velha = deAntes(location.hash), r = velha ?? lerCaminho(location.pathname) ?? { tela: 'ceu' }, certo = escreverRota(r)
+  if (velha || location.pathname !== certo) history.replaceState(null, '', certo + location.search)
+  return r
+}
+const mudar = (r: Rota) => { if (corpo.classList.contains('subindo')) { chegou(); motor?.chegar(false) } aplicar(r) }
+const ir = (r: Rota) => { const onde = escreverRota(r); if (location.pathname !== onde) history.pushState(null, '', onde); mudar(r) }
 const fechar = () => ir({ tela: rota.tela === 'projeto' ? origem : 'ceu' })
 
-addEventListener('hashchange', () => { if (corpo.classList.contains('subindo')) { chegou(); motor?.chegar(false) } aplicar(lerRota(location.hash)) })
+addEventListener('popstate', () => mudar(daqui()))
+addEventListener('hashchange', () => { if (deAntes(location.hash)) mudar(daqui()) })
 addEventListener('click', (e) => {
-  const alvo = e.target as HTMLElement
+  const alvo = e.target as HTMLElement, link = alvo.closest('a')
+  // os links daqui trocam de tela sem recarregar; com Ctrl, abrem em outra aba como qualquer link
+  if (link && !link.target && link.origin === location.origin && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+    const r = lerCaminho(link.pathname)
+    if (r) { e.preventDefault(); ir(r); return }
+  }
   // com o Sobre aberto o palco fica inerte, e o clique no céu chega no corpo da página
   if (alvo.closest('[data-fechar]') || (rota.tela === 'sobre' && (alvo === corpo || alvo === document.documentElement))) fechar()
 })
@@ -198,9 +214,15 @@ $('#rever').addEventListener('click', async () => { destacar(null); await motor?
 let montou = false
 async function comecar() {
   const t = busca.get('t'), direto = rotaDaBusca(location.search), denovo = montou
-  const inicial = direto ?? lerRota(location.hash), subida = !denovo && document.documentElement.classList.contains('sobe')
+  const subida = !denovo && document.documentElement.classList.contains('sobe')
   // a página aparece e já funciona enquanto o céu chega
-  if (!denovo) { if (subida) sobe(); aplicar(inicial, true); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok))) }
+  if (!denovo) {
+    if (subida) sobe()
+    aplicar(direto ?? daqui(), true)
+    // quem abriu direto num projeto quer ver o projeto: o céu, que fica atrás, só começa depois dele
+    if (rota.tela === 'projeto') await new Promise<void>((ok) => { exemploNaTela = ok; setTimeout(ok, 4000) })
+    await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)))
+  }
   try {
     motor = await criarCeu(canvas, {
       quadro(q) { porCargo(q); porNomes(q); pular.classList.toggle('escuro', q.subida > 0.45); canvas.classList.add('pintou') },

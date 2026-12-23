@@ -7,11 +7,11 @@ import { PLANETAS } from './ceu/planetas.ts'
 import { PROJETOS, ehProprio } from './projetos.ts'
 
 const publico = join(import.meta.dirname, '../public')
-test('cada projeto tem planeta, lugar no céu, miniatura e fotos das telas', () => {
+test('cada projeto tem planeta, lugar no céu, miniatura, fotos das telas e capa do link', () => {
   assert.deepEqual(Object.keys(PLANETAS).sort(), PROJETOS.map((p) => p.id).sort())
   for (const p of PROJETOS) {
     assert.ok(LUGARES[p.id], `lugar de ${p.id}`)
-    for (const f of [`planetas/${p.id}.webp`, `telas/${p.id}/mini.webp`, ...p.telas.map((t) => `telas/${p.id}/${t}.webp`)]) assert.ok(existsSync(join(publico, f)), f)
+    for (const f of [`planetas/${p.id}.webp`, `capas/${p.id}.jpg`, `telas/${p.id}/mini.webp`, ...p.telas.map((t) => `telas/${p.id}/${t}.webp`)]) assert.ok(existsSync(join(publico, f)), f)
   }
 })
 test('os exemplos feitos à mão estão no repositório', () => {
